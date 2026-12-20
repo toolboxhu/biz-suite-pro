@@ -28,24 +28,14 @@ function showInstallBanner() {
     </div>`;
   document.body.appendChild(bar);
   document.getElementById("pwaInstallBtn").onclick = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      bar.remove();
-    } else {
-      alert("Browser menu (⋮) -> 'Install app' / 'Add to Home screen' tap korun.");
-    }
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; bar.remove(); }
+    else alert("Chrome menu (⋮) -> 'Install app' ba 'Add to Home screen' tap korun.");
   };
 }
 
 function triggerManualInstall() {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-  } else {
-    alert("Android-e install korte: Chrome menu (⋮) -> 'Install app' ba 'Add to Home screen' tap korun.");
-  }
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); }
+  else alert("Android-e install korte: Chrome menu (⋮) -> 'Install app' ba 'Add to Home screen' tap korun.");
 }
 
 function getSessionUser() {
@@ -67,11 +57,9 @@ async function apiCall(payload) {
   return await res.json();
 }
 
-// QR-based Donate Popup for non-admin, non-PRO users
 function initDonatePopup() {
   const user = getSessionUser();
   if (!user || user.role === "SUPER_ADMIN" || user.subStatus === "PRO") return;
-
   const ensureQrLib = () => new Promise((resolve) => {
     if (window.QRCode) return resolve();
     const s = document.createElement("script");
@@ -79,7 +67,6 @@ function initDonatePopup() {
     s.onload = resolve;
     document.head.appendChild(s);
   });
-
   const showPopup = async () => {
     if (document.getElementById("donateRonasModal")) return;
     await ensureQrLib();
@@ -89,33 +76,23 @@ function initDonatePopup() {
     const upiUri = `upi://pay?pa=${ADMIN_UPI}&pn=BizSuite%20Pro&cu=INR`;
     modal.innerHTML = `
       <div style="background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 24px 48px rgba(15,23,42,0.2);padding:24px;max-width:360px;width:100%;font-family:'Plus Jakarta Sans',sans-serif;text-align:center;border-radius:24px;">
-        <div style="display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;color:#1D4ED8;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:10px;">
-          💛 Support & Upgrade
-        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;color:#1D4ED8;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:10px;">💛 Support & Upgrade</div>
         <h2 style="font-size:18px;font-weight:800;color:#0F172A;margin:0 0 6px;">Scan QR to Donate</h2>
-        <p style="font-size:12px;color:#64748B;margin:0 0 14px;line-height:1.45;">
-          Free plan allows 2 bills/day. Scan the UPI QR below to support Admin & unlock PRO (unlimited bills, no popups).
-        </p>
+        <p style="font-size:12px;color:#64748B;margin:0 0 14px;line-height:1.45;">Free plan allows 2 bills/day. Scan the UPI QR to support Admin & unlock PRO (unlimited bills, zero popups).</p>
         <div id="donateQrCanvas" style="display:inline-flex;padding:12px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:18px;box-shadow:0 4px 12px rgba(15,23,42,0.06);margin-bottom:12px;"></div>
-        <div style="font-size:11px;font-weight:700;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;padding:6px 10px;border-radius:10px;margin-bottom:14px;user-select:all;">
-          ${ADMIN_UPI}
-        </div>
+        <div style="font-size:11px;font-weight:700;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;padding:6px 10px;border-radius:10px;margin-bottom:14px;user-select:all;">${ADMIN_UPI}</div>
         <div style="display:flex;gap:8px;">
           <a href="${upiUri}" style="background:#1E40AF;color:#fff;padding:12px;font-weight:700;font-size:13px;text-decoration:none;flex:1;border-radius:14px;">Pay via UPI App</a>
           <button onclick="document.getElementById('donateRonasModal').remove()" style="background:#F1F5F9;color:#334155;border:none;padding:12px 16px;font-weight:700;font-size:13px;cursor:pointer;border-radius:14px;">Later</button>
         </div>
       </div>`;
     document.body.appendChild(modal);
-    new QRCode(document.getElementById("donateQrCanvas"), {
-      text: upiUri, width: 148, height: 148, colorDark: "#0F172A", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.H
-    });
+    new QRCode(document.getElementById("donateQrCanvas"), { text: upiUri, width: 148, height: 148, colorDark: "#0F172A", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.H });
   };
-
   setTimeout(showPopup, 15000);
   setInterval(showPopup, 90000);
 }
 
-// Ronas IT Clean Topbar + Floating Bottom Navigation
 function renderAppNav(active) {
   const u = getSessionUser();
   if (!u) return "";
@@ -123,10 +100,10 @@ function renderAppNav(active) {
   return `
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { padding-bottom: 82px !important; }
+    body { padding-bottom: 84px !important; }
     .ronas-top { position:sticky; top:0; z-index:900; background:rgba(255,255,255,0.92); backdrop-filter:blur(12px); border-bottom:1px solid #E2E8F0; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; font-family:'Plus Jakarta Sans',sans-serif; }
     .ronas-bottom { position:fixed; bottom:0; left:0; right:0; z-index:950; background:rgba(255,255,255,0.96); backdrop-filter:blur(14px); border-top:1px solid #E2E8F0; display:flex; justify-content:space-around; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); font-family:'Plus Jakarta Sans',sans-serif; }
-    .rb-item { flex:1; text-align:center; text-decoration:none; color:#64748B; font-size:10px; font-weight:600; padding:4px 2px; border-radius:10px; display:flex; flex-direction:column; align-items:center; gap:2px; transition:color .15s; }
+    .rb-item { flex:1; text-align:center; text-decoration:none; color:#64748B; font-size:10px; font-weight:600; padding:4px 2px; border-radius:10px; display:flex; flex-direction:column; align-items:center; gap:2px; }
     .rb-item span.ico { font-size:18px; line-height:1.1; }
     .rb-item.active { color:#1E40AF; font-weight:800; }
   </style>

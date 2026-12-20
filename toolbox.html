@@ -3,53 +3,83 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
   <meta name="theme-color" content="#1E40AF"><link rel="manifest" href="manifest.json">
-  <title>Toolbox | BizSuite Pro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Toolbox Hub | BizSuite Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans',sans-serif; }
     body { background:#F5F7FA; color:#0F172A; }
-    .wrap { max-width:920px; margin:16px auto; padding:0 14px; }
-    .tabs { display:flex; gap:6px; overflow-x:auto; background:#E2E8F0; padding:4px; border-radius:14px; margin-bottom:14px; }
+    .wrap { max-width:960px; margin:16px auto; padding:0 14px; }
+    .tabs { display:flex; gap:6px; overflow-x:auto; background:#E2E8F0; padding:4px; border-radius:14px; margin-bottom:14px; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
     .tab { flex:1; white-space:nowrap; border:none; background:transparent; padding:10px 12px; border-radius:10px; font-weight:700; font-size:12px; color:#475569; cursor:pointer; }
     .tab.active { background:#fff; color:#1E40AF; box-shadow:0 2px 6px rgba(15,23,42,0.08); }
     .card { background:#fff; border:1px solid #E2E8F0; border-radius:20px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,0.04); display:none; }
     .card.active { display:block; }
-    input, textarea, select { width:100%; border:1px solid #E2E8F0; background:#F8FAFC; padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; }
+    label { display:block; font-size:11px; font-weight:700; color:#64748B; margin-bottom:4px; }
+    input, textarea, select { width:100%; border:1px solid #E2E8F0; background:#F8FAFC; padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; outline:none; }
+    input:focus, textarea:focus, select:focus { border-color:#2563EB; background:#fff; }
     .btn { width:100%; border:none; background:#1E40AF; color:#fff; padding:12px; border-radius:12px; font-weight:700; font-size:14px; cursor:pointer; }
-    .result { margin-top:12px; padding:12px; background:#EFF6FF; color:#1E3A8A; border-radius:12px; font-weight:700; font-size:14px; }
+    .result { margin-top:12px; padding:12px; background:#EFF6FF; color:#1E3A8A; border-radius:12px; font-weight:700; font-size:13px; line-height:1.5; }
   </style>
 </head>
 <body>
   <div id="nav"></div>
   <div class="wrap">
-    <h1 style="font-size:20px;font-weight:800;margin-bottom:4px;">🧰 Native Toolbox</h1>
-    <p style="font-size:12px;color:#64748B;margin-bottom:12px;">Built directly inside BizSuite Pro — no external site required.</p>
+    <h1 style="font-size:20px;font-weight:800;margin-bottom:4px;">🧰 Toolbox Hub</h1>
+    <p style="font-size:12px;color:#64748B;margin-bottom:12px;">Built natively inside BizSuite Pro — clean UI, zero external sites.</p>
     <div class="tabs">
-      <button class="tab active" onclick="showTool('gst',this)">GST Calculator</button>
-      <button class="tab" onclick="showTool('emi',this)">EMI Calculator</button>
-      <button class="tab" onclick="showTool('words',this)">Amount to Words</button>
+      <button class="tab active" onclick="showTool('gst',this)">GST Calc</button>
+      <button class="tab" onclick="showTool('emi',this)">EMI Calc</button>
+      <button class="tab" onclick="showTool('margin',this)">Profit/Margin</button>
+      <button class="tab" onclick="showTool('words',this)">Words</button>
+      <button class="tab" onclick="showTool('qr',this)">QR Maker</button>
+      <button class="tab" onclick="showTool('text',this)">Text Tools</button>
     </div>
 
     <div id="tool-gst" class="card active">
-      <input type="number" id="gstAmt" placeholder="Amount (₹)" value="10000">
-      <select id="gstRate"><option value="18">18% GST</option><option value="12">12% GST</option><option value="28">28% GST</option><option value="5">5% GST</option></select>
-      <select id="gstType"><option value="exc">Exclusive (Add GST)</option><option value="inc">Inclusive (Extract GST)</option></select>
+      <label>Amount (₹)</label><input type="number" id="gstAmt" value="10000">
+      <label>GST Rate</label><select id="gstRate"><option value="18">18% GST</option><option value="12">12% GST</option><option value="28">28% GST</option><option value="5">5% GST</option></select>
+      <label>Type</label><select id="gstType"><option value="exc">Exclusive (Add GST)</option><option value="inc">Inclusive (Extract GST)</option></select>
       <button class="btn" onclick="calcGst()">Calculate GST</button>
-      <div class="result" id="gstRes">Enter amount & tap Calculate.</div>
+      <div class="result" id="gstRes">Result will appear here.</div>
     </div>
 
     <div id="tool-emi" class="card">
-      <input type="number" id="emiLoan" placeholder="Loan Amount (₹)" value="20000">
-      <input type="number" id="emiRate" placeholder="Annual Interest Rate (%)" value="12">
-      <input type="number" id="emiMonths" placeholder="Tenure (Months)" value="6">
+      <label>Loan Amount (₹)</label><input type="number" id="emiLoan" value="20000">
+      <label>Annual Interest Rate (%)</label><input type="number" id="emiRate" value="12">
+      <label>Tenure (Months)</label><input type="number" id="emiMonths" value="6">
       <button class="btn" onclick="calcEmi()">Calculate EMI</button>
-      <div class="result" id="emiRes">Enter loan details & tap Calculate.</div>
+      <div class="result" id="emiRes">Result will appear here.</div>
+    </div>
+
+    <div id="tool-margin" class="card">
+      <label>Cost Price (₹)</label><input type="number" id="cpVal" value="12000">
+      <label>Selling Price (₹)</label><input type="number" id="spVal" value="14500">
+      <button class="btn" onclick="calcMargin()">Calculate Profit & Margin</button>
+      <div class="result" id="marginRes">Result will appear here.</div>
     </div>
 
     <div id="tool-words" class="card">
-      <input type="number" id="wordAmt" placeholder="Enter Number (e.g. 15499)">
+      <label>Number (₹)</label><input type="number" id="wordAmt" placeholder="e.g. 15499">
       <button class="btn" onclick="convWords()">Convert to Words</button>
       <div class="result" id="wordRes">Result will appear here.</div>
+    </div>
+
+    <div id="tool-qr" class="card">
+      <label>Text / URL / Phone / UPI</label><input type="text" id="qrText" placeholder="https://example.com or text">
+      <button class="btn" onclick="makeQr()">Generate QR Code</button>
+      <div id="qrOut" style="display:flex;justify-content:center;margin-top:14px;"></div>
+    </div>
+
+    <div id="tool-text" class="card">
+      <label>Enter Text</label><textarea id="txtIn" rows="4" placeholder="Paste or type text..."></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="txtIn.value=txtIn.value.toUpperCase()">UPPER</button>
+        <button class="btn" onclick="txtIn.value=txtIn.value.toLowerCase()">lower</button>
+        <button class="btn" onclick="txtRes.innerText='Words: '+txtIn.value.trim().split(/\s+/).filter(Boolean).length+' | Chars: '+txtIn.value.length">Count</button>
+      </div>
+      <div class="result" id="txtRes">Ready.</div>
     </div>
   </div>
   <script src="shared.js"></script>
@@ -60,23 +90,27 @@
     function showTool(id, btn){
       document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
       document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tool-'+id).classList.add('active');
+      btn.classList.add('active'); document.getElementById('tool-'+id).classList.add('active');
     }
     function calcGst(){
-      const a = Number(gstAmt.value||0), r = Number(gstRate.value);
-      let base, tax, total;
-      if(gstType.value==='exc'){ base=a; tax=a*r/100; total=a+tax; }
-      else { base=a/(1+r/100); tax=a-base; total=a; }
-      gstRes.innerText = `Base: ₹${base.toFixed(2)} | CGST: ₹${(tax/2).toFixed(2)} | SGST: ₹${(tax/2).toFixed(2)} | Total: ₹${total.toFixed(2)}`;
+      const a=Number(gstAmt.value||0), r=Number(gstRate.value);
+      const base = gstType.value==='exc' ? a : a/(1+r/100);
+      const tax = gstType.value==='exc' ? a*r/100 : a-base;
+      const total = gstType.value==='exc' ? a+tax : a;
+      gstRes.innerText = `Base: ₹${base.toFixed(2)}\nCGST: ₹${(tax/2).toFixed(2)} | SGST: ₹${(tax/2).toFixed(2)}\nTotal: ₹${total.toFixed(2)}`;
     }
     function calcEmi(){
-      const P = Number(emiLoan.value||0), r = Number(emiRate.value||0)/12/100, n = Number(emiMonths.value||1);
+      const P=Number(emiLoan.value||0), r=Number(emiRate.value||0)/12/100, n=Number(emiMonths.value||1);
       const emi = r===0 ? P/n : (P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
-      emiRes.innerText = `Monthly EMI: ₹${emi.toFixed(2)} | Total Payable: ₹${(emi*n).toFixed(2)}`;
+      emiRes.innerText = `Monthly EMI: ₹${emi.toFixed(2)}\nTotal Payable: ₹${(emi*n).toFixed(2)}\nTotal Interest: ₹${(emi*n-P).toFixed(2)}`;
+    }
+    function calcMargin(){
+      const cp=Number(cpVal.value||0), sp=Number(spVal.value||0), p=sp-cp;
+      const m = sp ? (p/sp*100) : 0, mk = cp ? (p/cp*100) : 0;
+      marginRes.innerText = `Profit: ₹${p.toFixed(2)}\nMargin: ${m.toFixed(2)}% | Markup: ${mk.toFixed(2)}%`;
     }
     function convWords(){
-      let num = Math.round(Number(wordAmt.value||0));
+      let num=Math.round(Number(wordAmt.value||0));
       let a=['','One ','Two ','Three ','Four ','Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
       let b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
       let n=('000000000'+num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
@@ -88,6 +122,11 @@
       s+=(n[4]!=0)?(a[Number(n[4])]||b[n[4][0]]+' '+a[n[4][1]])+'Hundred ':'';
       s+=(n[5]!=0)?((s!='')?'and ':'')+(a[Number(n[5])]||b[n[5][0]]+' '+a[n[5][1]])+'Only':'Only';
       wordRes.innerText = 'Rupees ' + (s==='Only'?'Zero Only':s);
+    }
+    function makeQr(){
+      const t = qrText.value.trim(); if(!t) return;
+      qrOut.innerHTML = "";
+      new QRCode(qrOut, { text:t, width:180, height:180, colorDark:"#0F172A", colorLight:"#FFFFFF", correctLevel:QRCode.CorrectLevel.H });
     }
   </script>
 </body>

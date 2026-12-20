@@ -1,1594 +1,208 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=1024, user-scalable=yes">
-    <title>Invoice Master Pro | Sajo AI Edition</title>
-    
-    <!-- Modern Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
-    
-    <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    
-    <style>
-        :root {
-            --primary-blue: #0073C0; 
-            --dark-blue: #005A9C;
-            --bg-light: #eaeff2;
-            --text-dark: #333;
-            --text-gray: #666;
-            --success-green: #00a65a;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
-        body { background-color: var(--bg-light); color: var(--text-dark); min-height: 100vh; overflow-x: hidden;}
-        
-        /* Desktop Mode App View Expansion */
-        body.desktop-app-mode #appLayout { max-width: 1500px; margin: 0 auto; box-shadow: 0 0 25px rgba(0,0,0,0.1); }
-        body.desktop-app-mode .main-content { padding: 30px; }
-
-        /* Professional App Loading Splash Screen */
-        #loadingScreen { 
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-            background: linear-gradient(135deg, var(--primary-blue) 0%, #003b6b 100%); 
-            z-index: 999999; display: flex; flex-direction: column; align-items: center; justify-content: center; 
-            color: white; transition: opacity 0.5s ease; 
-        }
-        .spinner { 
-            width: 45px; height: 45px; border: 4px solid rgba(255,255,255,0.3); 
-            border-top: 4px solid white; border-radius: 50%; 
-            animation: spin 1s linear infinite; margin-top: 20px; 
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-        /* Sajo AI Background Worker Overlay */
-        #sajoAiLoader {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 115, 192, 0.85); backdrop-filter: blur(4px);
-            z-index: 9999999; display: none; flex-direction: column; align-items: center; justify-content: center; color: white;
-        }
-        .ai-pulse-box {
-            background: white; color: var(--primary-blue); padding: 25px 40px; border-radius: 14px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.3); text-align: center; max-width: 350px;
-        }
-        .ai-spinner {
-            width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top: 4px solid var(--primary-blue);
-            border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 15px;
-        }
-
-        /* Roaming Floating AI Agent Widget */
-        #roamingAiAgent {
-            position: fixed; bottom: 25px; right: 25px; z-index: 99999;
-            background: linear-gradient(135deg, #0073C0, #005A9C); color: white;
-            padding: 12px 18px; border-radius: 35px; box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-            cursor: pointer; display: flex; align-items: center; gap: 10px; transition: transform 0.3s;
-            animation: floatAgent 4s ease-in-out infinite;
-        }
-        #roamingAiAgent:hover { transform: scale(1.05); }
-        @keyframes floatAgent {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-
-        /* Lock Screen */
-        #lockScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, var(--primary-blue) 0%, #003b6b 100%); z-index: 99999; display: none; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; }
-        .lock-box { background: white; width: 100%; max-width: 450px; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; }
-        .lock-box h2 { color: var(--primary-blue); margin-bottom: 5px; font-size: 24px; font-weight: 700; }
-        .lock-box p { font-size: 13px; color: var(--text-gray); margin-bottom: 20px; }
-        
-        .activation-inputs input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; margin-top: 10px; text-transform: uppercase; text-align: center; letter-spacing: 1px;}
-        .activation-inputs input:focus { border-color: var(--primary-blue); outline: none; }
-        .btn-activate { width: 100%; background: var(--primary-blue); color: white; padding: 12px; border: none; font-weight: bold; font-size: 16px; border-radius: 6px; margin-top: 15px; cursor: pointer; transition: 0.3s;}
-        .btn-activate:hover { background: var(--dark-blue); }
-
-        .terms-box { text-align: left; background: #f8fafc; padding: 15px; font-size: 12px; height: 100px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; color: #475569; }
-        .demo-btn { background: #f59e0b; color: white; padding: 12px 20px; border: none; font-weight: 600; border-radius: 8px; cursor: pointer; margin-top: 10px; transition: 0.3s; width: 100%;}
-        .demo-btn:hover { background: #d97706; }
-        .admin-link { color: #94a3b8; font-size: 13px; text-decoration: none; cursor: pointer; display: inline-block; margin-top: 20px; transition: 0.3s; font-weight: bold;}
-        .admin-link:hover { color: #334155; text-decoration: underline; }
-        
-        /* App Layout Container */
-        #appLayout { display: none; width: 100%; height: 100vh; flex-direction: column; }
-
-        /* Top Navbar */
-        .top-navbar { background: var(--primary-blue); color: white; display: flex; align-items: center; padding: 15px 20px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); justify-content: space-between;}
-        .nav-left { display: flex; align-items: center; gap: 15px; }
-        .menu-btn { background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; }
-        .top-navbar h1 { font-size: 18px; font-weight: 500; }
-        .nav-right { font-size: 12px; font-weight: bold; display: flex; align-items: center; gap:10px;}
-
-        /* Sidebar Overlay & Menu */
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: none; opacity: 0; transition: opacity 0.3s; }
-        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: white; z-index: 2001; transition: left 0.3s ease; box-shadow: 2px 0 10px rgba(0,0,0,0.2); display: flex; flex-direction: column; }
-        .sidebar.active { left: 0; }
-        .sidebar-overlay.active { display: block; opacity: 1; }
-
-        .sidebar-header { background: var(--primary-blue); color: white; padding: 30px 20px 20px; }
-        .sidebar-header h2 { font-size: 20px; margin-bottom: 5px; font-weight: bold;}
-        .sidebar-header p { font-size: 12px; margin-bottom: 4px; color: #e0e0e0;}
-
-        .sidebar-menu { list-style: none; padding: 10px 0; overflow-y: auto; flex: 1;}
-        .sidebar-menu li { padding: 15px 25px; font-size: 15px; color: #333; font-weight: 500; cursor: pointer; border-bottom: 1px solid #f0f0f0; transition: 0.2s;}
-        .sidebar-menu li:hover, .sidebar-menu li.active { background: #f0f8ff; color: var(--primary-blue); border-left: 4px solid var(--primary-blue); padding-left: 21px;}
-
-        /* Main Views Container */
-        .main-content { flex: 1; overflow-y: auto; padding: 15px; background: var(--bg-light); }
-        .view-section { display: none; animation: fadeIn 0.4s; max-width: 1200px; margin: 0 auto;}
-        .view-section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* Dashboard View */
-        .dash-tabs { display: flex; overflow-x: auto; background: white; border-radius: 30px; padding: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 15px; scrollbar-width: none; }
-        .dash-tabs::-webkit-scrollbar { display: none; }
-        .dash-tab { padding: 10px 20px; border: none; background: transparent; font-size: 11px; font-weight: bold; color: var(--text-gray); border-radius: 25px; cursor: pointer; white-space: nowrap; flex: 1; text-align: center; transition: 0.3s;}
-        .dash-tab.active { background: var(--primary-blue); color: white; }
-
-        .dash-filters { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px;}
-        .dash-filters select, .dash-filters input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; color: #333; background: white; flex: 1;}
-        .dash-filters input[type="text"] { display: none; border-color: var(--primary-blue);} 
-
-        .dash-card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border-left: 4px solid var(--success-green); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;}
-        .card-group { display: flex; flex-direction: column; }
-        .card-label { color: #888; font-size: 11px; margin-bottom: 2px;}
-        .card-value { font-weight: 500; color: #333;}
-        .card-value.large { font-size: 15px; font-weight: bold; color: #000; text-transform: uppercase;}
-        .card-actions { grid-column: span 2; display: flex; gap: 10px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;}
-        .card-actions button { flex: 1; padding: 8px; font-weight: bold; border-radius: 4px; border: none; cursor: pointer; color: white;}
-        
-        .floating-apply-btn { position: fixed; bottom: 30px; right: 30px; background: var(--primary-blue); color: white; border: none; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; box-shadow: 0 4px 10px rgba(0,115,192,0.4); cursor: pointer; z-index: 900;}
-
-        /* Invoice Generator View */
-        .controls { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
-        .control-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 250px; }
-        .controls label { font-size: 12px; font-weight: bold; color: #555; }
-        .controls select, .controls input[type="text"] { padding: 10px; font-size: 13px; border: 1px solid #ccc; border-radius: 4px; width: 100%; }
-        
-        .action-grid { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 10px;}
-        .btn { padding: 10px 15px; font-size: 12px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1; min-width: 120px; transition: 0.3s;}
-        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-        
-        .btn-blue { background: var(--primary-blue); }
-        .btn-green { background: #28a745; }
-        .btn-orange { background: #fd7e14; }
-        .btn-red { background: #dc3545; }
-        .btn-dark { background: #343a40; }
-
-        /* Sanction Letter OCR Quick Toolbar */
-        .sanction-ocr-bar { background: #e0f2fe; padding: 12px; border-radius: 8px; border: 1px solid #bae6fd; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;}
-        .sanction-ocr-bar input[type="file"] { font-size: 12px; background: white; padding: 6px; border-radius: 4px; border: 1px solid #7dd3fc;}
-
-        /* STRICT A4 INVOICE WRAPPER */
-        .invoice-wrapper { width: 100%; overflow-x: auto; padding: 10px 0; display: flex; justify-content: center; }
-        
-        .a4-page { 
-            width: 210mm; 
-            height: 297mm; 
-            max-height: 297mm; 
-            background: white; 
-            padding: 15mm; 
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
-            position: relative; 
-            display: flex; 
-            flex-direction: column; 
-            flex-shrink: 0; 
-            border: 1px solid #ddd;
-            overflow: hidden; 
-        }
-
-        .a4-page input, .a4-page textarea { 
-            font-family: inherit; 
-            font-size: 13px; 
-            color: #000; 
-            border: 1px dashed #ccc; 
-            padding: 4px; 
-            width: 100%; 
-            background: #fafafa; 
-            border-radius: 2px;
-            pointer-events: auto !important;
-            user-select: text !important;
-        }
-        #customerDetails { min-height: 115px !important; }
-        
-        .a4-page textarea { resize: vertical; }
-        .a4-page input:focus, .a4-page textarea:focus { outline: none; border-color: var(--primary-blue); background: #fff; }
-        .print-input { border: none !important; background: transparent !important; padding: 4px !important; resize: none !important; color: #000 !important;}
-
-        .invoice-title { text-align: center; font-size: 15px; font-weight: bold; text-decoration: underline; margin-bottom: 10px; }
-        .header-section { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 10px; }
-        .header-section h1 { font-size: 24px; text-transform: uppercase; margin-bottom: 5px; color: #222; }
-        .header-section p { font-size: 13px; line-height: 1.4; color: #333;}
-        .gstin-bold { font-weight: bold; margin-top: 5px; display: inline-block;}
-
-        .info-grid { display: flex; flex-direction: row; border: 1px solid #000; margin-bottom: 10px; }
-        .info-col { flex: 1; padding: 8px;}
-        .info-col:first-child { border-right: 1px solid #000; }
-        .info-row { display: flex; margin-bottom: 5px; align-items: center; }
-        .info-row label { width: 90px; font-weight: bold; font-size: 12px; flex-shrink: 0; color: #000;}
-
-        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th, td { border: 1px solid #000; padding: 5px; vertical-align: top; color: #000;}
-        th { background-color: #eee; font-weight: bold; text-align: left; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .col-sno { width: 5%; text-align: center; }
-        .col-desc { width: 45%; } 
-        .col-qty { width: 10%; text-align: center; }
-        .col-rate { width: 15%; text-align: right; }
-        .col-amt { width: 25%; text-align: right; font-weight: bold;}
-        
-        .totals-row td { border-top: none; border-bottom: none; padding: 4px 6px; }
-        .totals-row.border-top td { border-top: 1px solid #000; }
-        .totals-row.border-bottom td { border-bottom: 1px solid #000; }
-        .grand-total { font-size: 14px; font-weight: bold; background-color: #eee;}
-        .amount-words { border: 1px solid #000; border-top: none; padding: 8px; font-size: 11px; font-weight: bold; text-transform: capitalize; }
-
-        .blue-stamp { color: #0000cc !important; font-family: 'Arial', sans-serif; text-align: center; z-index: 100; }
-        .tvs-stamp { display: none; position: absolute; top: 70px; right: 10px; border: 2px solid #0000cc !important; border-radius: 4px; padding: 6px 12px; background: rgba(255, 255, 255, 0.9); transform: rotate(-3deg); font-weight: bold; font-size: 12px; width: 220px; cursor: move; user-select: none; }
-        .tvs-stamp input { color: #0000cc !important; font-family: 'Caveat', cursive; font-weight: bold; font-size: 20px; border: none; border-bottom: 1px dashed #0000cc !important; background: transparent; width: 90px; padding: 0; margin-left: 5px; text-align: center; transform: translateY(3px); cursor: text; }
-
-        .dealer-stamp { display: none; margin-top: -65px; position: absolute; width: 100%; pointer-events: none;}
-        .dealer-stamp .ds-sig { font-family: 'Caveat', cursive; font-size: 30px; margin-bottom: -10px; position: relative; z-index: 2; opacity: 0.9; transform: rotate(-5deg); padding-right: 15px;}
-        .dealer-stamp .ds-name { font-size: 13px; font-family: 'Times New Roman', Times, serif; font-weight: bold; text-transform: uppercase; position: relative; z-index: 2;}
-        .dealer-stamp .ds-addr { font-size: 10px; margin-bottom: 5px; position: relative; z-index: 2;}
-        .dealer-stamp .ds-prop { font-size: 10px; font-weight: bold; position: relative; z-index: 2;}
-
-        .footer { display: flex; flex-direction: row; margin-top: 15px; font-size: 10px; page-break-inside: avoid; gap: 0; }
-        .terms { width: 60%; padding-right: 20px;}
-        .terms h4 { margin-bottom: 5px; text-decoration: underline; }
-        .terms ol { padding-left: 15px; line-height: 1.4; color: #333;}
-        .signatures { width: 40%; display: flex; flex-direction: column; justify-content: space-between; text-align: center; gap: 0; }
-        .sig-line { border-top: 1px solid #000; padding-top: 5px; margin-top: 30px; font-weight: bold; position: relative; min-height: 40px; flex: 1;}
-
-        /* Invoice Activation Watermark */
-        #watermarkArea { text-align: center; font-size: 8px; color: #888; margin-top: auto; padding-top: 5px; border-top: 1px solid #eee; display: none; }
-
-        /* Modals */
-        .modal { display: none; position: fixed; z-index: 1000000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); overflow-y: auto; padding: 20px;}
-        .modal-content { background-color: #fff; margin: auto; padding: 20px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); width: 100%; max-width: 800px; position: relative; margin-top: 5vh;}
-        .modal-content.small-modal { max-width: 450px; }
-        .modal-content h3 { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; color: var(--primary-blue);}
-        .close-btn { background: #ff4d4d; color: white; border: none; width: 28px; height: 28px; border-radius: 4px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center;}
-        
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 5px; color: #555; }
-        .form-group input, .form-group textarea { width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 8px; font-size: 13px;}
-        
-        .history-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .history-table th, .history-table td { border-bottom: 1px solid #eee; padding: 10px; text-align: left; }
-        .history-table th { background-color: #f9f9f9; color: #333; position: sticky; top: 0; z-index: 5;}
-        
-        .ocr-section { background: #e3f2fd; padding: 10px; border: 1px dashed var(--primary-blue); border-radius: 4px; margin-bottom: 15px; }
-        .progress-bar-bg { width: 100%; background: #ccc; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 8px; display: none;}
-        .progress-bar-fill { height: 100%; background: var(--success-green); width: 0%; transition: width 0.3s ease; }
-
-        /* Sajo AI Chat Styles */
-        .chat-box-container { display: flex; flex-direction: column; height: 420px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
-        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.4; }
-        .chat-bubble.ai { background: white; color: #333; align-self: flex-start; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-        .chat-bubble.user { background: var(--primary-blue); color: white; align-self: flex-end; }
-        .chat-input-bar { display: flex; padding: 10px; background: white; border-top: 1px solid #e2e8f0; gap: 8px; align-items: center; }
-        .chat-input-bar input { flex: 1; border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; font-size: 13px; }
-        .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-        .chip { background: #e0f2fe; color: var(--primary-blue); border: 1px solid #bae6fd; padding: 5px 10px; font-size: 11px; font-weight: bold; border-radius: 15px; cursor: pointer; transition: 0.2s; }
-        .chip:hover { background: var(--primary-blue); color: white; }
-        .upload-invoice-btn-chat { background: #10b981; color: white; border: none; padding: 8px 12px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 5px; }
-        .upload-invoice-btn-chat:hover { background: #059669; }
-
-        @media print {
-            @page { size: A4 portrait; margin: 0; }
-            body { margin: 0; padding: 0; background: white; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            
-            .top-navbar, .sidebar, .sidebar-overlay, .controls, .modal, .dash-tabs, .dash-filters, .floating-apply-btn, #lockScreen, .sanction-ocr-bar, #sajoAiLoader, #roamingAiAgent { display: none !important; }
-            #appLayout, .main-content, .view-section, .invoice-wrapper { display: block !important; padding: 0 !important; background: transparent !important; overflow: visible !important; height: auto !important;}
-            
-            .a4-page { box-shadow: none; border: none; margin: 0; padding: 15mm; width: 210mm !important; height: 297mm !important; position: absolute; top: 0; left: 0; }
-            input, textarea { border: none !important; background: transparent !important; resize: none; overflow: hidden; color: #000; }
-            .blue-stamp { color: #0000cc !important; }
-        }
-    </style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1E40AF">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#1E40AF"><link rel="manifest" href="manifest.json">
+  <title>Invoice Master Pro | BizSuite Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans',sans-serif; }
+    body { background:#F5F7FA; color:#0F172A; }
+    .wrap { max-width:960px; margin:14px auto; padding:0 12px; }
+    .card { background:#fff; border:1px solid #E2E8F0; border-radius:20px; padding:16px; margin-bottom:14px; box-shadow:0 4px 14px rgba(15,23,42,0.04); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media(max-width:600px){ .row { grid-template-columns:1fr; } }
+    label { display:block; font-size:11px; font-weight:700; color:#64748B; margin-bottom:4px; }
+    input, select, textarea { width:100%; border:1px solid #E2E8F0; background:#F8FAFC; padding:10px 12px; border-radius:12px; margin-bottom:10px; font-size:13px; }
+    .btn { border:none; background:#1E40AF; color:#fff; padding:11px 14px; border-radius:12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .btn-light { background:#EFF6FF; color:#1D4ED8; }
+    .btn-green { background:#059669; }
+    .a4-wrap { overflow-x:auto; padding-bottom:10px; }
+    .a4 { width:210mm; min-height:297mm; background:#fff; padding:14mm; border:1px solid #CBD5E1; margin:0 auto; position:relative; }
+    .a4 table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
+    .a4 th, .a4 td { border:1px solid #000; padding:6px; }
+    .a4 th { background:#F1F5F9; text-align:left; }
+  </style>
 </head>
 <body>
+  <div id="nav"></div>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h2 style="font-size:17px;font-weight:800;">🧾 Invoice Master Pro (Cloud)</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-light" onclick="unlockDefaultDealers()">🔒 Default Dealer Login</button>
+          <button class="btn btn-light" onclick="loadCloudHistory()">📜 Cloud History</button>
+        </div>
+      </div>
 
-    <!-- ================= APP LOADING SPLASH SCREEN ================= -->
-    <div id="loadingScreen">
-        <div style="font-size: 28px; font-weight: 700; margin-bottom: 5px; letter-spacing: -0.5px;">⚡ INVOICE MASTER PRO</div>
-        <div style="font-size: 13px; opacity: 0.85; margin-bottom: 5px; font-weight: 300;">Powered by Sajo AI Agent Engine</div>
-        <div class="spinner"></div>
+      <div style="background:#EFF6FF;border:1px dashed #3B82F6;border-radius:14px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <span style="font-size:12px;font-weight:700;color:#1E3A8A;">📄 Sajo AI Sanction Letter OCR</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="file" id="ocrFile" accept="image/*" style="margin:0;padding:6px;background:#fff;width:auto;">
+          <button class="btn" onclick="runOcr()">Scan</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Select Dealer</label>
+          <select id="dealerSelect" onchange="applyDealer()"><option value="">-- Choose Dealer --</option></select>
+        </div>
+        <div>
+          <label>Invoice No & Date</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="invNo" value="INV-1001" oninput="syncPreview()">
+            <input type="text" id="invDate" oninput="syncPreview()">
+          </div>
+        </div>
+      </div>
+
+      <label>Customer Details (Name, Phone, Address, Loan ID)</label>
+      <textarea id="custDetails" rows="2" placeholder="Customer Name&#10;Mobile & Address" oninput="syncPreview()"></textarea>
+
+      <div class="row">
+        <div>
+          <label>Item / Model / IMEI</label>
+          <input type="text" id="itemDesc" placeholder="Brand - Model - IMEI" oninput="syncPreview()">
+        </div>
+        <div>
+          <label>Total Rate (₹) & GST</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="itemAmt" value="0" oninput="syncPreview()">
+            <select id="gstRate" onchange="syncPreview()" style="width:110px;">
+              <option value="0">0%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label>TVS Credit DP Amount (Optional)</label><input type="text" id="dpAmt" placeholder="e.g. 5148" oninput="syncPreview()"></div>
+        <div style="display:flex;align-items:end;gap:8px;padding-bottom:10px;">
+          <button class="btn btn-green" style="flex:1;" onclick="saveCloudInvoice()">💾 Save to Cloud</button>
+          <button class="btn" style="flex:1;" onclick="downloadPdf()">📥 Download PDF</button>
+        </div>
+      </div>
     </div>
 
-    <!-- ================= SAJO AI BACKGROUND WORKER OVERLAY ================= -->
-    <div id="sajoAiLoader">
-        <div class="ai-pulse-box">
-            <div class="ai-spinner"></div>
-            <h4 style="margin-bottom: 5px; color: var(--primary-blue); font-weight: 700;">Sajo AI is working...</h4>
-            <p id="sajoAiStatus" style="font-size: 12px; color: #666;">Processing document & extracting intelligence...</p>
-        </div>
+    <div class="card" id="historyBox" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="font-size:14px;font-weight:800;">Cloud Invoice History</h3>
+        <button class="btn btn-light" onclick="historyBox.style.display='none'">Close</button>
+      </div>
+      <div id="historyList" style="font-size:12px;color:#475569;"></div>
     </div>
 
-    <!-- ================= ROAMING FLOATING AI AGENT WIDGET ================= -->
-    <div id="roamingAiAgent" onclick="openSajoChatModal()" title="Click to chat with Sajo AI">
-        🤖 <span id="roamingBubbleText" style="font-size: 12px; font-weight: bold;">Sajo AI: Namaste! 👋</span>
+    <div class="a4-wrap">
+      <div class="a4" id="invoiceArea">
+        <div style="text-align:center;font-weight:800;text-decoration:underline;margin-bottom:8px;">TAX INVOICE</div>
+        <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
+          <h1 id="pDealer" style="font-size:22px;text-transform:uppercase;">DEALER NAME</h1>
+          <p id="pAddr" style="font-size:12px;">Dealer Address</p>
+          <p style="font-size:12px;"><strong>GSTIN:</strong> <span id="pGstin">N/A</span></p>
+        </div>
+        <div style="display:flex;border:1px solid #000;margin-bottom:10px;font-size:12px;">
+          <div style="flex:1;padding:8px;border-right:1px solid #000;"><strong>Billed To:</strong><pre id="pCust" style="white-space:pre-wrap;font-family:inherit;margin-top:4px;">-</pre></div>
+          <div style="flex:1;padding:8px;"><strong>Invoice No:</strong> <span id="pInvNo">INV-1001</span><br><strong>Date:</strong> <span id="pDate"></span><br><strong>Place of Supply:</strong> West Bengal (19)</div>
+        </div>
+        <table>
+          <thead><tr><th>S.No</th><th>Description (Model / IMEI)</th><th style="text-align:right;">Taxable (₹)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td id="pDesc">-</td><td style="text-align:right;" id="pTaxable">0.00</td></tr>
+            <tr><td colspan="2" style="text-align:right;">CGST</td><td style="text-align:right;" id="pCgst">0.00</td></tr>
+            <tr><td colspan="2" style="text-align:right;">SGST</td><td style="text-align:right;" id="pSgst">0.00</td></tr>
+            <tr><td colspan="2" style="text-align:right;font-weight:800;">GRAND TOTAL</td><td style="text-align:right;font-weight:800;">₹ <span id="pTotal">0.00</span></td></tr>
+          </tbody>
+        </table>
+        <div id="pTvsStamp" style="display:none;margin-top:18px;border:2px solid #0000cc;color:#0000cc;padding:8px 12px;width:230px;text-align:center;font-weight:700;font-size:12px;">
+          Hypothecated to<br>TVS CREDIT SERVICES LIMITED<br>DP Amount: <span id="pDp" style="font-family:'Caveat',cursive;font-size:20px;"></span>
+        </div>
+      </div>
     </div>
-
-    <!-- ================= LOCK SCREEN (IP LOCK SIMULATION) ================= -->
-    <div id="lockScreen">
-        <div class="lock-box">
-            <h2>Invoice Master Pro</h2>
-            <p>Fintech Billing Dashboard (Sajo AI)</p>
-            
-            <div class="terms-box">
-                <b>User Agreement & Security Notice:</b><br>
-                1. Authentication requires a valid Activation Key.<br>
-                2. Incorrect activation attempts trigger temporary network/IP lockout.<br>
-                3. Sajo AI OCR and local secure encryption protect all billing records.<br>
-                4. Unauthorized attempts are logged.
-            </div>
-
-            <div class="activation-inputs">
-                <input type="text" id="activationKeyInput" placeholder="Enter 12-Digit Activation Key">
-                <button class="btn-activate" onclick="activateSoftware()">SECURE LOGIN</button>
-            </div>
-            
-            <div style="font-size: 12px; margin-top: 15px; color:#666; font-weight: bold;">
-                <label><input type="checkbox" id="agreeTerms" checked> I accept User Agreement & License</label>
-            </div>
-            
-            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
-
-            <button class="demo-btn" onclick="startDemoMode()">👁️ VIEW DEMO INVOICE</button>
-            <br>
-            <span class="admin-link" onclick="openAdminLogin()">Admin Panel Login</span>
-        </div>
-    </div>
-
-    <!-- ADMIN LOGIN MODAL -->
-    <div id="adminLoginModal" class="modal">
-        <div class="modal-content small-modal">
-            <h3>Admin Access <button class="close-btn" onclick="document.getElementById('adminLoginModal').style.display='none'">X</button></h3>
-            <div class="form-group">
-                <label>Enter Admin Code:</label>
-                <input type="password" id="adminSecretCode" placeholder="Enter code...">
-            </div>
-            <button class="btn btn-blue" style="width:100%" onclick="verifyAdminCode()">Login</button>
-        </div>
-    </div>
-
-    <!-- ADMIN PANEL / KEYS DATABASE MODAL -->
-    <div id="adminPanelModal" class="modal">
-        <div class="modal-content" style="max-width: 500px;">
-            <h3>🔑 Master Keys <button class="close-btn" onclick="document.getElementById('adminPanelModal').style.display='none'">X</button></h3>
-            <div style="overflow-y: auto; max-height: 60vh;">
-                <table class="history-table" id="adminKeysTable"></table>
-            </div>
-        </div>
-    </div>
-
-    <!-- SANCTION LETTER OCR PREVIEW & EDIT MODAL -->
-    <div id="sanctionPreviewModal" class="modal">
-        <div class="modal-content">
-            <h3>📝 Sajo AI Review: Sanction Letter Data <button class="close-btn" onclick="document.getElementById('sanctionPreviewModal').style.display='none'">X</button></h3>
-            <p style="font-size:12px; color:#666; margin-bottom:15px;">Review and edit the extracted details before applying them to the invoice:</p>
-            
-            <div class="form-group">
-                <label>Loan ID / Ref (Prefixed WB & Capitalized):</label>
-                <input type="text" id="prevLoanId">
-            </div>
-            <div class="form-group">
-                <label>Customer Name:</label>
-                <input type="text" id="prevCustName">
-            </div>
-            <div class="form-group">
-                <label>Mobile Number:</label>
-                <input type="text" id="prevCustMob">
-            </div>
-            <div class="form-group">
-                <label>Customer Address:</label>
-                <textarea id="prevCustAddr" style="min-height:50px;"></textarea>
-            </div>
-            <div class="form-group">
-                <label>Product Brand & Model:</label>
-                <input type="text" id="prevProductModel">
-            </div>
-            <div class="form-group">
-                <label>Product Cost / Rate (₹):</label>
-                <input type="number" id="prevProductRate">
-            </div>
-            <div class="form-group">
-                <label>DP Amount (E.Total Amount to be collected - ₹):</label>
-                <input type="number" id="prevDpAmount">
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn btn-green" style="width:100%;" onclick="applySanctionDataToInvoice()">🚀 Confirm & Apply to Invoice</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- DEALER EDIT & REVIEW MODAL (BEFORE SAVING DEALER) -->
-    <div id="dealerReviewModal" class="modal">
-        <div class="modal-content small-modal">
-            <h3>📝 Review Extracted Dealer Details <button class="close-btn" onclick="document.getElementById('dealerReviewModal').style.display='none'">X</button></h3>
-            <p style="font-size:12px; color:#666; margin-bottom:12px;">Sajo AI scanned the dealer bill. Please review and edit before registering:</p>
-            
-            <div class="form-group"><label>Shop Name *</label><input type="text" id="rev_name"></div>
-            <div class="form-group"><label>Proprietor Name</label><input type="text" id="rev_prop"></div>
-            <div class="form-group"><label>Full Address *</label><textarea id="rev_address" style="min-height: 40px;"></textarea></div>
-            <div class="form-group"><label>City (For Stamp)</label><input type="text" id="rev_short_addr"></div>
-            <div class="form-group"><label>Contact Number *</label><input type="text" id="rev_contact"></div>
-            <div class="form-group"><label>GSTIN</label><input type="text" id="rev_gstin"></div>
-            
-            <button class="btn btn-green" style="width:100%" onclick="confirmAndSaveScannedDealer()">✅ Confirm & Register Dealer</button>
-        </div>
-    </div>
-
-    <!-- SAJO AI MULTILINGUAL CHAT ASSISTANT MODAL -->
-    <div id="sajoChatModal" class="modal">
-        <div class="modal-content" style="max-width: 650px;">
-            <h3>🤖 Sajo AI Multilingual Agent <button class="close-btn" onclick="document.getElementById('sajoChatModal').style.display='none'">X</button></h3>
-            
-            <!-- Language Selector -->
-            <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center; font-size: 12px;">
-                <b>Select Language / भाषा चुनिए:</b>
-                <select id="chatLangSelect" onchange="changeChatLanguage(this.value)" style="padding: 4px 8px; border-radius: 4px; border: 1px solid #ccc;">
-                    <option value="en">English</option>
-                    <option value="hi">हिंदी (Hindi)</option>
-                    <option value="bn">বাংলা (Bengali)</option>
-                    <option value="ta">தமிழ் (Tamil)</option>
-                    <option value="te">తెలుగు (Telugu)</option>
-                    <option value="mr">मराठी (Marathi)</option>
-                    <option value="gu">ગુજરાતી (Gujarati)</option>
-                </select>
-            </div>
-
-            <div class="quick-chips" id="quickChipsContainer">
-                <!-- Dynamic Chips populated based on language -->
-            </div>
-
-            <!-- Upload physical invoice / bill to create digital version & add dealer -->
-            <div style="background: #e0f2fe; border: 1px dashed var(--primary-blue); padding: 10px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <strong style="color:var(--primary-blue); font-size:12px;">📁 Convert Physical Invoice to Digital Version:</strong>
-                    <div style="font-size:11px; color:#555;">Upload bill image to review and auto-register dealer.</div>
-                </div>
-                <label class="upload-invoice-btn-chat">
-                    📤 Upload Invoice <input type="file" id="chatInvoiceUploadInput" accept="image/*" style="display:none;" onchange="sajoUploadAndConvertInvoice(event)">
-                </label>
-            </div>
-
-            <div class="chat-box-container">
-                <div class="chat-messages" id="chatMessagesBox">
-                    <div class="chat-bubble ai" id="welcomeAiBubble">Hello! I am <b>Sajo AI</b>. I support multiple Indian languages. Ask me anything or upload an invoice!</div>
-                </div>
-                <div class="chat-input-bar">
-                    <input type="text" id="chatUserInput" placeholder="Type your question here..." onkeypress="if(event.key === 'Enter') sendSajoChat()">
-                    <button class="btn btn-blue" style="min-width: 80px; padding: 8px;" onclick="sendSajoChat()">Send</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= APP LAYOUT ================= -->
-    <div id="appLayout">
-        
-        <!-- Top Navbar -->
-        <div class="top-navbar no-print">
-            <div class="nav-left">
-                <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-                <h1 id="pageTitleText">Dashboard</h1>
-            </div>
-            <div class="nav-right" style="display:flex; gap:8px; align-items:center;">
-                <button onclick="togglePcMode()" id="pcModeToggleBtn" style="background:#005A9C; color:white; border:none; padding:6px 10px; border-radius:4px; font-size:11px; cursor:pointer;">💻 PC Mode</button>
-                <span id="navQuotaText">V 2.5 (Multilingual)</span>
-            </div>
-        </div>
-
-        <!-- Sidebar / Drawer -->
-        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-        <div class="sidebar no-print" id="sidebar">
-            <div class="sidebar-header">
-                <h2>Invoice Master Pro</h2>
-                <p>Sajo AI Agent Active</p>
-            </div>
-            <ul class="sidebar-menu">
-                <li id="menu-dashboard" class="active" onclick="switchView('dashboard')">Dashboard</li>
-                <li id="menu-apply" onclick="switchView('apply')">Apply (New Invoice)</li>
-                <li onclick="openSajoChatModal()">🤖 Chat with Sajo AI</li>
-                <li onclick="openDealerModal()">Dealers (Assets)</li>
-                <li onclick="openHistoryModal()">Download Documents (Bills)</li>
-                <li onclick="hardResetApp()" style="color:#dc3545;">Factory Reset</li>
-                <li onclick="logoutApp()">Logout</li>
-            </ul>
-        </div>
-
-        <!-- Main Content Area -->
-        <div class="main-content">
-            
-            <!-- VIEW 1: DASHBOARD -->
-            <div id="view-dashboard" class="view-section active">
-                
-                <div class="dash-tabs no-print">
-                    <button class="dash-tab active" id="tab-ALL" onclick="setDashTab('ALL')">ALL INVOICES</button>
-                    <button class="dash-tab" id="tab-SEARCH" onclick="setDashTab('SEARCH')">SEARCH BY REF ID</button>
-                </div>
-
-                <div class="dash-filters no-print" id="dashFiltersDiv">
-                    <select id="dashDealerFilter" onchange="renderDashboardCards()">
-                        <option value="ALL">All Dealers</option>
-                    </select>
-                    <!-- Date View Filter -->
-                    <input type="date" id="dashDateFilter" onchange="renderDashboardCards()" title="Filter by Date">
-                    <!-- Search Input -->
-                    <input type="text" id="dashSearchInput" placeholder="Type Invoice No..." onkeyup="renderDashboardCards()">
-                </div>
-
-                <div id="dashCardsContainer">
-                    <!-- Dynamic Dashboard Cards -->
-                </div>
-
-                <button class="floating-apply-btn no-print" onclick="switchView('apply')">+</button>
-            </div>
-
-            <!-- VIEW 2: APPLY (Invoice Generator) -->
-            <div id="view-apply" class="view-section">
-                
-                <!-- Sanction Letter OCR Quick Toolbar -->
-                <div class="sanction-ocr-bar no-print">
-                    <div>
-                        <strong style="color:var(--primary-blue); font-size:13px;">📄 Sajo AI Sanction Letter Scanner:</strong>
-                        <div style="font-size:11px; color:#555;">Upload sanction letter to let Sajo AI extract and review customer details.</div>
-                    </div>
-                    <div style="display:flex; gap:8px; align-items:center;">
-                        <input type="file" id="sanctionLetterInput" accept="image/*">
-                        <button class="btn btn-blue" style="padding:7px 12px; font-size:11px;" onclick="runSanctionLetterOCR()">🤖 Sajo AI Scan</button>
-                    </div>
-                </div>
-
-                <div class="controls no-print">
-                    <div class="control-group" style="flex: 2;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                            <label>1. Select Dealership Account: 
-                                <span id="lockBtn" style="cursor:pointer;" onclick="unlockDealers()" title="Unlock Default Dealers">🔒</span>
-                            </label>
-                            <span id="quotaText" style="color:#d35400; font-size:11px; font-weight:bold;">(Quota: 0/0)</span>
-                        </div>
-                        <select id="dealerSelect" onchange="updateDealerInfo()">
-                            <option value="">-- Choose a Dealer --</option>
-                        </select>
-                        <div style="display:flex; gap:10px; margin-top:8px;">
-                            <button class="btn btn-dark" style="font-size:11px; padding:6px;" onclick="exportDealersExcel()">📤 Backup DB</button>
-                            <label class="btn btn-blue" style="font-size:11px; padding:6px; margin:0; cursor:pointer; flex:1;">
-                                📥 Import DB <input type="file" id="importExcelBtn" accept=".xlsx, .xls, .csv" style="display:none;" onchange="importDealersExcel(event)">
-                            </label>
-                            <button class="btn btn-blue" style="font-size:11px; padding:6px; background:#005A9C;" onclick="openDealerModal()">+ New Dealer</button>
-                        </div>
-                    </div>
-
-                    <div class="control-group">
-                        <label>2. Tax Configuration:</label>
-                        <select id="gstRate" onchange="calculateTotal()">
-                            <option value="0">0% (Exempt)</option>
-                            <option value="12">12% GST</option>
-                            <option value="18" selected>18% GST</option>
-                            <option value="28">28% GST</option>
-                        </select>
-                        <label style="margin-top: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: normal;">
-                            <input type="checkbox" id="inclusiveGst" onchange="calculateTotal()" checked> Rate is GST Inclusive
-                        </label>
-                        <label style="cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: normal; color:#005A9C;">
-                            <input type="checkbox" id="tvsToggle" onchange="toggleTVSStamp()"> Apply Finance Stamp
-                        </label>
-                    </div>
-                    
-                    <div class="action-grid">
-                        <button class="btn btn-dark" onclick="addRow()">+ Add Row</button>
-                        <button class="btn btn-green" id="btnSave" onclick="saveInvoice()">💾 Save Ledger</button>
-                        <button class="btn btn-orange" onclick="openHistoryModal()">📜 History</button>
-                        <button class="btn btn-red" id="btnPdf" onclick="downloadCurrentAsPDF()">📥 PDF</button>
-                        <button class="btn btn-blue" id="btnPrint" onclick="window.print()">🖨️ Print</button>
-                    </div>
-                </div>
-
-                <!-- STRICT A4 INVOICE WRAPPER -->
-                <div class="invoice-wrapper" id="invoiceWrapperElement">
-                    <div class="a4-page" id="invoiceArea">
-                        <div class="invoice-title">TAX INVOICE</div>
-                        
-                        <div class="header-section">
-                            <h1 id="h_name">DEALER NAME</h1>
-                            <p id="h_address">Address Line goes here</p>
-                            <p>Phone: <span id="h_contact">XXXXXXXXXX</span></p>
-                            <p><span class="gstin-bold">GSTIN: <span id="h_gstin">XXXXXXXXXXXXXXXXX</span></span></p>
-                        </div>
-
-                        <div class="info-grid">
-                            <div class="info-col">
-                                <div class="info-row" style="flex-direction: column; height: 100%; align-items: flex-start;">
-                                    <label style="width: 100%; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 6px;">Billed To:</label>
-                                    <textarea id="customerDetails" class="print-input" placeholder="Customer Name&#10;Address&#10;Phone Number"></textarea>
-                                </div>
-                            </div>
-                            <div class="info-col">
-                                <div class="info-row"><label>Invoice No:</label><input type="text" id="invoiceNo" class="print-input"></div>
-                                <div class="info-row"><label>Date:</label><input type="text" id="currentDate" class="print-input" placeholder="DD/MM/YYYY"></div>
-                                <div class="info-row"><label>Place of Supply:</label><input type="text" value="West Bengal (19)" class="print-input"></div>
-                            </div>
-                        </div>
-
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th class="col-sno">S.No</th>
-                                    <th class="col-desc">Description of Goods (Model, IMEI, HSN)</th>
-                                    <th class="col-qty">Qty</th>
-                                    <th class="col-rate">Rate (₹)</th>
-                                    <th class="col-amt">Taxable Amt (₹)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="itemBody"></tbody>
-                            <tbody>
-                                <tr class="totals-row border-top"><td colspan="3"></td><td class="text-right"><strong>Total Taxable Value:</strong></td><td class="col-amt" id="subTotal">0.00</td></tr>
-                                <tr class="totals-row" id="cgstRow"><td colspan="3"></td><td class="text-right">Add: CGST @ <span id="cgstPerc">9</span>%</td><td class="col-amt" id="cgstAmt">0.00</td></tr>
-                                <tr class="totals-row" id="sgstRow"><td colspan="3"></td><td class="text-right">Add: SGST @ <span id="sgstPerc">9</span>%</td><td class="col-amt" id="sgstAmt">0.00</td></tr>
-                                <tr class="totals-row border-bottom"><td colspan="3"></td><td class="text-right">Round Off:</td><td class="col-amt" id="roundOff">0.00</td></tr>
-                                <tr class="totals-row grand-total border-bottom"><td colspan="3"></td><td class="text-right">GRAND TOTAL:</td><td class="col-amt">₹ <span id="grandTotal">0.00</span></td></tr>
-                            </tbody>
-                        </table>
-
-                        <!-- Draggable TVS Stamp with DP Amount -->
-                        <div id="tvsStampBox" class="blue-stamp tvs-stamp" title="Drag me anywhere!">
-                            Hypothecated to<br>TVS CREDIT SERVICES LIMITED<br>
-                            DP Amount: <input type="text" id="dpAmount" class="print-input">
-                        </div>
-
-                        <div class="amount-words">Amount in Words: <span id="wordsText" style="font-weight: normal; margin-left: 5px;">Zero Only</span></div>
-
-                        <div class="footer">
-                            <div class="terms">
-                                <h4>Terms & Conditions</h4>
-                                <ol>
-                                    <li>Goods once sold will not be taken back or exchanged.</li>
-                                    <li>All goods carry their respective manufacturer's warranty.</li>
-                                    <li>We are not responsible for service provided by authorized service centers.</li>
-                                    <li>Subject to local jurisdiction only.</li>
-                                    <li>E. & O. E.</li>
-                                </ol>
-                            </div>
-                            <div class="signatures">
-                                <div class="sig-line">Customer Signature</div>
-                                <div class="sig-line">
-                                    <div id="dealerStampBox" class="blue-stamp dealer-stamp">
-                                        <div class="ds-sig">Abdul</div>
-                                        <div class="ds-name" id="ds_name">DEALER NAME</div>
-                                        <div class="ds-addr" id="ds_addr">Location</div>
-                                        <div class="ds-prop" id="ds_prop">Proprietor / Auth. Signatory</div>
-                                    </div>
-                                    <div id="auth_name_fallback">
-                                        For <span id="auth_name">Dealer Name</span><br>
-                                        <span style="font-size:10px; font-weight:normal;">Authorized Signatory</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Exact Activation Key Watermark at the bottom of the invoice -->
-                        <div id="watermarkArea">
-                            Activation Key Used: <span id="watermarkKeyText"></span> | Invoice Master Pro (Sajo AI Edition)
-                        </div>
-                    </div>
-                </div> <!-- End Invoice Wrapper -->
-            </div> <!-- End View Apply -->
-
-        </div> <!-- End Main Content -->
-    </div> <!-- End App Layout -->
-
-    <!-- ================= MODALS ================= -->
-    
-    <!-- Add Dealer Modal -->
-    <div id="dealerModal" class="modal">
-        <div class="modal-content small-modal">
-            <h3>Create Dealer <button class="close-btn" onclick="closeDealerModal()">X</button></h3>
-            
-            <div class="ocr-section">
-                <label style="color:var(--primary-blue);"><strong>📸 Sajo AI Dealer Bill Scanner:</strong></label>
-                <input type="file" id="ocrImageInput" accept="image/*" style="width:100%; margin-bottom:5px;">
-                <button class="btn btn-blue" style="width:100%; padding:8px;" onclick="runAI_OCR()">🤖 Sajo AI Scan</button>
-                <div class="progress-bar-bg" id="ocrProgressBg"><div class="progress-bar-fill" id="ocrProgressFill"></div></div>
-                <div id="ocrStatus" style="font-size:11px; margin-top:5px;">Waiting for image...</div>
-            </div>
-
-            <div class="form-group"><label>Shop Name *</label><input type="text" id="new_name" placeholder="Will be extracted..."></div>
-            <div class="form-group"><label>Proprietor Name</label><input type="text" id="new_prop" placeholder="Will be extracted..."></div>
-            <div class="form-group"><label>Full Address *</label><textarea id="new_address" style="min-height: 40px;" placeholder="Will be extracted..."></textarea></div>
-            <div class="form-group"><label>City (For Stamp)</label><input type="text" id="new_short_addr" placeholder="Will be extracted..."></div>
-            <div class="form-group"><label>Contact Number *</label><input type="text" id="new_contact" placeholder="Will be extracted..."></div>
-            <div class="form-group"><label>GSTIN</label><input type="text" id="new_gstin" placeholder="Will be extracted..."></div>
-            
-            <button class="btn btn-green" style="width:100%" onclick="saveNewDealer()">Save Dealer</button>
-        </div>
-    </div>
-
-    <!-- History Modal -->
-    <div id="historyModal" class="modal">
-        <div class="modal-content">
-            <h3>Ledger History <button class="close-btn" onclick="closeHistoryModal()">X</button></h3>
-            <div style="overflow-x: auto; max-height: 60vh;">
-                <table class="history-table" id="historyTable">
-                    <!-- Dynamic Content -->
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Sajo AI Loading Progress Handler
-        function showSajoLoader(text = "Sajo AI is analyzing document...") {
-            document.getElementById('sajoAiStatus').innerText = text;
-            document.getElementById('sajoAiLoader').style.display = 'flex';
-        }
-        function hideSajoLoader() {
-            document.getElementById('sajoAiLoader').style.display = 'none';
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                let splash = document.getElementById('loadingScreen');
-                if(splash) {
-                    splash.style.opacity = '0';
-                    setTimeout(() => splash.style.display = 'none', 500);
-                }
-                checkActivation();
-                startRoamingAiAgent();
-                updateQuickChips('en');
-            }, 1200);
-        });
-
-        // ==========================================
-        // ROAMING MULTILINGUAL AI AGENT WIDGET
-        // ==========================================
-        const roamingPhrases = [
-            "Sajo AI: Namaste! How can I help?",
-            "साजो AI: नमस्ते! बिल कैसे बनाएं?",
-            "সাজো AI: নমস্কার! ইনভয়েস তৈরি করুন।",
-            "Sajo AI: Vanakkam! Need assistance?",
-            "Sajo AI: Click here to chat with me!",
-            "साजो AI: क्या आपको मदद चाहिए?"
-        ];
-        let roamingIndex = 0;
-        function startRoamingAiAgent() {
-            setInterval(() => {
-                roamingIndex = (roamingIndex + 1) % roamingPhrases.length;
-                let bubble = document.getElementById('roamingBubbleText');
-                if(bubble) bubble.innerText = roamingPhrases[roamingIndex];
-            }, 5000);
-        }
-
-        // ==========================================
-        // 1. NAVIGATION & PC/MOBILE MODE TOGGLE
-        // ==========================================
-        let isPcMode = false;
-        function togglePcMode() {
-            isPcMode = !isPcMode;
-            let btn = document.getElementById('pcModeToggleBtn');
-            if(isPcMode) {
-                document.body.classList.add('desktop-app-mode');
-                btn.innerText = "📱 Mobile View";
-            } else {
-                document.body.classList.remove('desktop-app-mode');
-                btn.innerText = "💻 PC Mode";
-            }
-        }
-
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('active');
-            document.getElementById('sidebarOverlay').classList.toggle('active');
-        }
-
-        function switchView(viewName) {
-            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.sidebar-menu li').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById('view-' + viewName).classList.add('active');
-            document.getElementById('menu-' + viewName).classList.add('active');
-            
-            if(viewName === 'dashboard') {
-                document.getElementById('pageTitleText').innerText = "Dashboard";
-                renderDashboardCards();
-            }
-            if(viewName === 'apply') document.getElementById('pageTitleText').innerText = "Apply Invoice";
-            
-            document.getElementById('sidebar').classList.remove('active');
-            document.getElementById('sidebarOverlay').classList.remove('active');
-        }
-
-        function logoutApp() {
-            if(confirm("Are you sure you want to logout?")) location.reload(); 
-        }
-
-        function hardResetApp() {
-            if(confirm("🚨 FACTORY RESET!\nThis will delete ALL data (History, Custom Dealers, Activation).\nAre you completely sure?")) {
-                if(confirm("FINAL WARNING: This cannot be undone!")) {
-                    localStorage.clear();
-                    sessionStorage.clear();
-                    alert("App Hard Reset Complete.");
-                    window.location.reload();
-                }
-            }
-        }
-
-        // ==========================================
-        // SAJO AI MULTILINGUAL CHAT & PRESET QUESTIONS
-        // ==========================================
-        let currentChatLang = 'en';
-
-        function openSajoChatModal() {
-            document.getElementById('sajoChatModal').style.display = 'block';
-            let sidebar = document.getElementById('sidebar');
-            if(sidebar.classList.contains('active')) toggleSidebar();
-        }
-
-        function changeChatLanguage(lang) {
-            currentChatLang = lang;
-            updateQuickChips(lang);
-        }
-
-        function updateQuickChips(lang) {
-            let container = document.getElementById('quickChipsContainer');
-            let welcomeBubble = document.getElementById('welcomeAiBubble');
-            
-            if (lang === 'hi') {
-                container.innerHTML = `
-                    <div class="chip" onclick="askSajoQuick('ऐप का उपयोग कैसे करें?')">❓ ऐप कैसे उपयोग करें?</div>
-                    <div class="chip" onclick="askSajoQuick('सेंशन लेटर कैसे स्कैन करें?')">📄 सेंशन लेटर स्कैन</div>
-                    <div class="chip" onclick="askSajoQuick('डीलर कोटा क्या है?')">📊 डीलर कोटा जानकारी</div>
-                `;
-                welcomeBubble.innerHTML = "नमस्ते! मैं <b>साजो एआई</b> हूँ। आप मुझसे हिंदी में कोई भी सवाल पूछ सकते हैं या बिल अपलोड कर सकते हैं!";
-            } else if (lang === 'bn') {
-                container.innerHTML = `
-                    <div class="chip" onclick="askSajoQuick('অ্যাপটি কীভাবে ব্যবহার করব?')">❓ অ্যাপ ব্যবহার বিধি</div>
-                    <div class="chip" onclick="askSajoQuick('কীভাবে ইনভয়েস তৈরি করব?')">📄 ইনভয়েস তৈরি</div>
-                    <div class="chip" onclick="askSajoQuick('ডিলার কোটা কী?')">📊 ডিলার কোটা</div>
-                `;
-                welcomeBubble.innerHTML = "নমস্কার! আমি <b>সাজো এআই</b>। আপনি বাংলায় যেকোনো প্রশ্ন করতে পারেন!";
-            } else if (lang === 'ta') {
-                container.innerHTML = `
-                    <div class="chip" onclick="askSajoQuick('இந்த செயலியை எப்படி பயன்படுத்துவது?')">❓ எப்படி பயன்படுத்துவது?</div>
-                    <div class="chip" onclick="askSajoQuick('இன்வாய்ஸ் உருவாக்குவது எப்படி?')">📄 இன்வாய்ஸ் உருவாக்கம்</div>
-                `;
-                welcomeBubble.innerHTML = "வணக்கம்! நான் <b>சாஜோ ஏஐ</b>. நீங்கள் தமிழில் கேட்கலாம்!";
-            } else {
-                container.innerHTML = `
-                    <div class="chip" onclick="askSajoQuick('How do I use this app?')">❓ How do I use this app?</div>
-                    <div class="chip" onclick="askSajoQuick('How do I scan sanction letters?')">📄 Scan Sanction Letter</div>
-                    <div class="chip" onclick="askSajoQuick('Tell me about dealer quotas')">📊 Dealer Quota Info</div>
-                `;
-                welcomeBubble.innerHTML = "Hello! I am <b>Sajo AI</b>. Ask me anything about billing, app navigation, or upload an invoice above to instantly convert it into a digital version!";
-            }
-        }
-
-        function askSajoQuick(question) {
-            document.getElementById('chatUserInput').value = question;
-            sendSajoChat();
-        }
-
-        function sendSajoChat() {
-            let inputField = document.getElementById('chatUserInput');
-            let query = inputField.value.trim();
-            if(!query) return;
-
-            let chatBox = document.getElementById('chatMessagesBox');
-            chatBox.innerHTML += `<div class="chat-bubble user">${escapeHtml(query)}</div>`;
-            inputField.value = "";
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            setTimeout(() => {
-                let reply = getMultilingualSajoResponse(query, currentChatLang);
-                chatBox.innerHTML += `<div class="chat-bubble ai">${reply}</div>`;
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }, 500);
-        }
-
-        function getMultilingualSajoResponse(q, lang) {
-            let lower = q.toLowerCase();
-            
-            // STRICT SECURITY GUARD: Never reveal secret codes, pins, or admin passwords
-            if(lower.includes('code') || lower.includes('pin') || lower.includes('secret') || lower.includes('password') || lower.includes('admin') || lower.includes('1999') || lower.includes('2000538')) {
-                if (lang === 'hi') return "क्षमा करें, सुरक्षा कारणों से गोपनीय कोड या पिन साझा नहीं किए जा सकते।";
-                if (lang === 'bn') return "দুঃখিত, নিরাপত্তার কারণে গোপন কোড বা পিন জানানো যাবে না।";
-                return "I'm sorry, but security credentials, access codes, and administrative PINs are strictly confidential and cannot be disclosed.";
-            }
-
-            if (lang === 'hi') {
-                if(lower.includes('कैसे') || lower.includes('use')) return "ऐप का उपयोग करने के लिए: 1. एक्टिवेशन की दर्ज करें। 2. 'अप्लाई' टैब में जाकर मैन्युअल इनवाइस बनाएं या सेंशन लेटर स्कैन करें।";
-                return "साजो एआई आपकी बिलिंग में मदद के लिए तैयार है। आप 'अपलोड इनवाइस' बटन से कोई भी पुराना बिल डिजिटल कर सकते हैं!";
-            } else if (lang === 'bn') {
-                if(lower.includes('কীভাবে') || lower.includes('use')) return "অ্যাপ ব্যবহার করতে: ১. অ্যাক্টিভেশন কি দিন। ২. 'ಅಪ್ಲೈ' ট্যাবে গিয়ে ইনভয়েস তৈরি করুন বা স্যাংশন লেটার স্ক্যান করুন।";
-                return "সাজো এআই আপনার বিলিং সংক্রান্ত যেকোনো সাহায্যে প্রস্তুত!";
-            } else {
-                if(lower.includes('who created') || lower.includes('developer')) return "This professional enterprise software was developed to streamline fintech billing and dealership workflows.";
-                if(lower.includes('pay') || lower.includes('activation')) return "Activation keys manage dealer capacities. Please contact your system administrator for licensing details.";
-                if(lower.includes('scan') || lower.includes('sanction')) return "You can scan sanction letters in the Apply view using Sajo AI Scan, or upload a physical bill in chat to instantly register the dealer and create a digital invoice.";
-                return `I am Sajo AI. Regarding "${escapeHtml(q)}", I am here to help you manage your billing and dealer assets efficiently!`;
-            }
-        }
-
-        async function sajoUploadAndConvertInvoice(e) {
-            const file = e.target.files[0];
-            if(!file) return;
-
-            showSajoLoader("Sajo AI is converting invoice into digital version & extracting dealer details...");
-
-            try {
-                const worker = await Tesseract.createWorker("eng");
-                const { data: { text } } = await worker.recognize(file);
-                await worker.terminate();
-
-                const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 2);
-                let validLines = lines.filter(l => !/tax\s*invoice|invoice|gstin/i.test(l));
-                let shopName = validLines[0] ? validLines[0].toUpperCase() : "DIGITAL CONVERTED DEALER";
-                let gstinMatch = text.match(/\d{2}[A-Z]{5}\d{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}/i);
-                let phoneMatch = text.match(/(?:(?:\+|0{0,2})91[\s-]?)?[6-9]\d{9}/);
-                let phone = phoneMatch ? phoneMatch[0].replace(/\D/g, '').slice(-10) : "9876543210";
-                let gstin = gstinMatch ? gstinMatch[0].toUpperCase() : "19DIGITAL0001Z1";
-                let address = validLines.slice(1, 4).join(", ") || "West Bengal, India";
-
-                document.getElementById('rev_name').value = shopName;
-                document.getElementById('rev_prop').value = "Proprietor / Auth. Signatory";
-                document.getElementById('rev_address').value = address;
-                document.getElementById('rev_short_addr').value = "Malda";
-                document.getElementById('rev_contact').value = phone;
-                document.getElementById('rev_gstin').value = gstin;
-
-                hideSajoLoader();
-                document.getElementById('sajoChatModal').style.display = 'none';
-                document.getElementById('dealerReviewModal').style.display = 'block';
-
-            } catch(err) {
-                hideSajoLoader();
-                console.error(err);
-                alert("❌ Failed to process uploaded invoice. Please try a clearer image.");
-            }
-        }
-
-        function confirmAndSaveScannedDealer() {
-            const name = document.getElementById('rev_name').value.trim();
-            const address = document.getElementById('rev_address').value.trim();
-            const contact = document.getElementById('rev_contact').value.trim();
-            if(!name || !address || !contact) { alert("Please fill Name, Address, and Contact."); return; }
-
-            const newDealer = {
-                id: "DIGI_" + Date.now(),
-                name: name.toUpperCase(),
-                prop: document.getElementById('rev_prop').value.trim() || "Proprietor / Auth. Signatory",
-                address: address,
-                short_addr: document.getElementById('rev_short_addr').value.trim() || "Malda",
-                contact: contact,
-                gstin: document.getElementById('rev_gstin').value.trim() || "N/A"
-            };
-
-            let customDealers = JSON.parse(localStorage.getItem("custom_dealers")) || [];
-            customDealers.push(newDealer);
-            localStorage.setItem("custom_dealers", JSON.stringify(customDealers));
-
-            initDealersList();
-            document.getElementById('dealerSelect').value = newDealer.id;
-            updateDealerInfo();
-
-            document.getElementById('dealerReviewModal').style.display = 'none';
-            switchView('apply');
-            alert(`✅ Dealer "${name}" Registered Successfully from Scanned Bill!`);
-        }
-
-        function escapeHtml(text) {
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        }
-
-        // ==========================================
-        // 2. ACTIVATION KEY DATABASE & IP LOCK
-        // ==========================================
-        const KEY_DATABASE = {};
-        KEY_DATABASE["IMP-MASTER-9999"] = { limit: 9999, type: "Unlimited Master Key" };
-        for(let i = 1; i <= 100; i++) {
-            let p1 = String(i).padStart(3, '0');
-            let p2 = String((i * 17) % 999).padStart(3, '0');
-            KEY_DATABASE[`IMP10-${p1}-${p2}X`] = { limit: 10, type: "10 Dealers (₹500)" };
-        }
-
-        const initialDealers = [
-            { id: "skg", name: "SRI KRISHNA GLOBAL", short_addr: "Harishchandrapur, Malda", prop: "Proprietor: N/A", address: "Vill PO:-Harishchandrapur Thanamor, Near Coparative Bank", contact: "9434048196 / 7864012686", gstin: "19AXVPS4018A1Z8" },
-            { id: "sonu", name: "M/S SONU ELECTRONICS", short_addr: "Harishchandrapur, Malda", prop: "Proprietor: Tejaswani Sha", address: "Dag No-661, Mouja-128, Harishchandrapur, Malda", contact: "9832916214 / 9073248504", gstin: "19GCQPS0204A1ZQ" },
-            { id: "mobsol", name: "MOBILE SOLUTION", short_addr: "H.C.Pur, Malda", prop: "Proprietor: Chinmoy Ghosh", address: "Vill+P.O.- Kushida (School Road), P.S.- H.C.Pur, Dist.- Malda", contact: "9635401252", gstin: "19BUSPG5051N1ZY" },
-            { id: "mistore", name: "MI STORE / SAKIB TELECOM", short_addr: "Malda", prop: "Proprietor: Jamiul Aktar", address: "Near H.C.Pur Electric Office, Malda, 732125", contact: "9635667517 / 9734168156", gstin: "19BSHPA3091H2ZR" },
-            { id: "mobzone", name: "MOBILE ZONE & ELECTRIC", short_addr: "Chanchal, Malda", prop: "Proprietor: Abdul Kabir", address: "Jalalpur (Near PNB Bank), Chanchal, Malda", contact: "8637384700", gstin: "19CNKPN4726M1ZA" },
-            { id: "mishba", name: "MISHBA MOBILE CENTRE", short_addr: "H.C.Pur, Malda", prop: "Proprietor: N/A", address: "Samukha (Near Rail gate) H.C.Pur Dist- Malda", contact: "9733494546", gstin: "19CTDPA9730M1ZC" },
-            { id: "srabani", name: "SRABANI MOBILE CENTRE", short_addr: "Harishchandrapur, Malda", prop: "Proprietor: Gopiharan Saha", address: "Offosite Harishchandrapur Post Office, Malda", contact: "8116563137", gstin: "19FQSPS5954Q1Z8" },
-            { id: "samim", name: "SAMIM MOBILE CENTRE", short_addr: "H.C.Pur, Malda", prop: "Proprietor: Samim Akhter", address: "Vill. & P.O-Dahua (Near Bisram Ghar) H.C.Pur, Malda", contact: "9734149621 / 7001397843", gstin: "19BTIPA4451K1ZK" },
-            { id: "sahil", name: "SAHIL ELECTRONICS", short_addr: "Tulshihata, Malda", prop: "Proprietor: Afajuddin", address: "Bhabanipur Bridge, Tulshihata New Market", contact: "9800022016 / 6294410493", gstin: "19DMPPA3521L1ZU" }
-        ];
-
-        let allDealers = [];
-        let isDemoMode = false;
-        let userAllowedLimit = 0;
-        let rowCount = 0;
-
-        window.onload = function() {
-            const today = new Date();
-            const dd = String(today.getDate()).padStart(2, '0');
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const yyyy = today.getFullYear();
-            document.getElementById("currentDate").value = dd + "/" + mm + "/" + yyyy;
-            document.getElementById("invoiceNo").value = "INV-" + Math.floor(100000 + Math.random() * 900000);
-            addRow();
-        };
-
-        function checkActivation() {
-            if (localStorage.getItem("app_activated") === "true" || isDemoMode) {
-                document.getElementById("lockScreen").style.display = "none";
-                document.getElementById("appLayout").style.display = "flex";
-                userAllowedLimit = parseInt(localStorage.getItem("app_limit")) || (isDemoMode ? 99 : 0);
-                initDealersList();
-                renderDashboardCards();
-                updateInvoiceWatermark();
-            } else {
-                let failCount = parseInt(localStorage.getItem("ip_fail_count") || "0");
-                if(failCount >= 3) {
-                    alert("🚨 IP-Based Security Lock: Too many failed activation attempts from this device/IP. Enter a valid activation key to unlock.");
-                }
-                document.getElementById("lockScreen").style.display = "flex";
-            }
-        }
-
-        function activateSoftware() {
-            let key = document.getElementById("activationKeyInput").value.trim().toUpperCase();
-            if (KEY_DATABASE[key]) {
-                localStorage.setItem("app_activated", "true");
-                localStorage.setItem("app_limit", KEY_DATABASE[key].limit);
-                localStorage.setItem("app_used_key", key);
-                localStorage.removeItem("ip_fail_count");
-                alert("🎉 Activation Successful!");
-                location.reload();
-            } else {
-                let failCount = parseInt(localStorage.getItem("ip_fail_count") || "0") + 1;
-                localStorage.setItem("ip_fail_count", failCount);
-                if(failCount >= 3) {
-                    alert("❌ Invalid Key! IP-Based Security Lock engaged due to repeated invalid attempts.");
-                } else {
-                    alert(`❌ Invalid Activation Key! Attempts left before IP lock: ${3 - failCount}`);
-                }
-            }
-        }
-
-        function startDemoMode() {
-            isDemoMode = true;
-            localStorage.setItem("app_used_key", "DEMO-MODE");
-            document.getElementById("lockScreen").style.display = "none";
-            document.getElementById("appLayout").style.display = "flex";
-            initDealersList();
-            renderDashboardCards();
-            updateInvoiceWatermark();
-        }
-
-        function updateInvoiceWatermark() {
-            let usedKey = localStorage.getItem("app_used_key") || (isDemoMode ? "DEMO-MODE" : "LICENSED");
-            let wmArea = document.getElementById("watermarkArea");
-            let wmText = document.getElementById("watermarkKeyText");
-            if(wmArea && wmText) {
-                wmArea.style.display = "block";
-                wmText.innerText = usedKey;
-            }
-        }
-
-        function openAdminLogin() { document.getElementById("adminLoginModal").style.display = "block"; }
-        function verifyAdminCode() {
-            if(document.getElementById("adminSecretCode").value === "1999") {
-                document.getElementById("adminLoginModal").style.display = "none";
-                let html = `<thead><tr><th>Key</th><th>Capacity</th></tr></thead><tbody>`;
-                for(let k in KEY_DATABASE) { html += `<tr><td><b>${k}</b></td><td>${KEY_DATABASE[k].type}</td></tr>`; }
-                html += `</tbody>`;
-                document.getElementById("adminKeysTable").innerHTML = html;
-                document.getElementById("adminPanelModal").style.display = "block";
-            } else { alert("❌ Access Denied!"); }
-        }
-
-        // ==========================================
-        // 4. DEALER MANAGEMENT
-        // ==========================================
-        function unlockDealers() {
-            let code = prompt("Enter PIN to unlock default dealers:");
-            if (code === "2000538") {
-                sessionStorage.setItem("unlocked_dealers", "true");
-                initDealersList();
-                alert("Default Dealers Unlocked Successfully!");
-            } else if (code !== null) {
-                alert("Incorrect PIN!");
-            }
-        }
-
-        function initDealersList() {
-            let customDealers = JSON.parse(localStorage.getItem("custom_dealers")) || [];
-            allDealers = [...customDealers]; 
-            
-            if (sessionStorage.getItem("unlocked_dealers") === "true") {
-                allDealers = [...initialDealers, ...customDealers];
-                let lockBtn = document.getElementById("lockBtn");
-                if (lockBtn) lockBtn.style.display = "none";
-            }
-            
-            document.getElementById("quotaText").innerText = `(Quota: ${customDealers.length}/${isDemoMode ? 'Demo' : userAllowedLimit})`;
-
-            const select = document.getElementById("dealerSelect");
-            select.innerHTML = '<option value="">-- Choose a Dealer --</option>';
-            allDealers.forEach(dealer => { select.appendChild(new Option(dealer.name, dealer.id)); });
-
-            const dashDealerSelect = document.getElementById("dashDealerFilter");
-            dashDealerSelect.innerHTML = '<option value="ALL">All Dealers</option>';
-            allDealers.forEach(dealer => { dashDealerSelect.appendChild(new Option(dealer.name, dealer.id)); });
-        }
-
-        function checkQuotaBeforeAdd() {
-            if(isDemoMode) return true;
-            let customDealers = JSON.parse(localStorage.getItem("custom_dealers")) || [];
-            if (customDealers.length >= userAllowedLimit) {
-                alert(`❌ Quota Exceeded! Your key allows max ${userAllowedLimit} dealers.`);
-                return false;
-            }
-            return true;
-        }
-
-        function openDealerModal() { 
-            if(!checkQuotaBeforeAdd()) return;
-            document.getElementById("dealerModal").style.display = "block"; 
-        }
-        function closeDealerModal() { document.getElementById("dealerModal").style.display = "none"; }
-
-        function saveNewDealer() {
-            if(!checkQuotaBeforeAdd()) return;
-            const name = document.getElementById("new_name").value.trim();
-            const address = document.getElementById("new_address").value.trim();
-            const contact = document.getElementById("new_contact").value.trim();
-            if(!name || !address || !contact) { alert("Please fill Name, Address, and Contact."); return; }
-
-            const newDealer = {
-                id: "DLR_" + Date.now(), name: name.toUpperCase(),
-                prop: document.getElementById("new_prop").value.trim() ? "Proprietor: " + document.getElementById("new_prop").value.trim() : "Proprietor / Auth. Signatory",
-                address: address, short_addr: document.getElementById("new_short_addr").value.trim() || "Location",
-                contact: contact, gstin: document.getElementById("new_gstin").value.trim() || "N/A"
-            };
-
-            let customDealers = JSON.parse(localStorage.getItem("custom_dealers")) || [];
-            customDealers.push(newDealer);
-            localStorage.setItem("custom_dealers", JSON.stringify(customDealers));
-
-            initDealersList();
-            document.getElementById("dealerSelect").value = newDealer.id;
-            updateDealerInfo();
-            closeDealerModal();
-            alert("New Dealer added successfully!");
-        }
-
-        // ==========================================
-        // 5. DASHBOARD & SAJO AI SANCTION SCANNER
-        // ==========================================
-        function setDashTab(tabName) {
-            document.querySelectorAll('.dash-tab').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-
-            if(tabName === 'SEARCH') {
-                document.getElementById('dashSearchInput').style.display = 'block';
-                document.getElementById('dashDateFilter').style.display = 'none';
-                document.getElementById('dashDealerFilter').style.display = 'none';
-            } else {
-                document.getElementById('dashSearchInput').style.display = 'none';
-                document.getElementById('dashDateFilter').style.display = 'block';
-                document.getElementById('dashDealerFilter').style.display = 'block';
-                document.getElementById('dashSearchInput').value = "";
-            }
-            renderDashboardCards();
-        }
-
-        function renderDashboardCards() {
-            let db = JSON.parse(localStorage.getItem("saved_invoices_history")) || {};
-            let arr = Object.values(db).sort((a,b) => b.timestamp - a.timestamp);
-
-            let dealerFilter = document.getElementById("dashDealerFilter").value;
-            let dateFilter = document.getElementById("dashDateFilter").value; 
-            let searchFilter = document.getElementById("dashSearchInput").value.toLowerCase();
-            
-            let html = "";
-            arr.forEach(d => {
-                if(dealerFilter !== "ALL" && d.dealerId !== dealerFilter) return;
-                
-                if(dateFilter) {
-                    let parts = d.currentDate.split('/'); 
-                    if(parts.length === 3) {
-                        let formattedDBDate = `${parts[2]}-${parts[1]}-${parts[0]}`; 
-                        if(formattedDBDate !== dateFilter) return;
-                    }
-                }
-                
-                if(searchFilter && !d.invoiceNo.toLowerCase().includes(searchFilter)) return;
-
-                html += `
-                <div class="dash-card">
-                    <div class="card-group"><span class="card-label">Invoice Ref No.</span><span class="card-value">${d.invoiceNo}</span></div>
-                    <div class="card-group"><span class="card-label">Date</span><span class="card-value">${d.currentDate}</span></div>
-                    <div class="card-group"><span class="card-label">Dealership Name</span><span class="card-value">${d.dealerName}</span></div>
-                    <div class="card-group"><span class="card-label">Customer Name</span><span class="card-value large">${d.customerName}</span></div>
-                    <div class="card-group"><span class="card-label">Finance / Total Amt</span><span class="card-value">₹ ${d.totalAmount}</span></div>
-                    <div class="card-group"><span class="card-label">Stage</span><span class="card-value" style="color:var(--success-green); font-weight:bold;">SUBMITTED</span></div>
-                    
-                    <div class="card-actions">
-                        <button style="background:var(--primary-blue);" onclick="loadInvoice('${d.invoiceNo}'); switchView('apply');">✏️ EDIT & VIEW</button>
-                        <button style="background:#dc3545;" onclick="loadAndDownloadPDF('${d.invoiceNo}')">📥 DOWNLOAD PDF</button>
-                    </div>
-                </div>`;
-            });
-            
-            if(html === "") html = "<div style='text-align:center; padding:30px; color:#888; font-weight:bold;'>No System Invoices Found. Add from Apply Tab.</div>";
-            document.getElementById("dashCardsContainer").innerHTML = html;
-        }
-
-        async function runSanctionLetterOCR() {
-            const file = document.getElementById('sanctionLetterInput').files[0];
-            if(!file) return alert("Please select a Sanction Letter image first.");
-            
-            showSajoLoader("Sajo AI is analyzing sanction letter & extracting data...");
-
-            try {
-                const worker = await Tesseract.createWorker("eng");
-                const { data: { text } } = await worker.recognize(file);
-                await worker.terminate();
-
-                let nameMatch = text.match(/Customer\s*Name\s*[:\-]\s*([A-Z\s]+)/i) || text.match(/our\s*Customer\s+([A-Z\s]+)\.\s*Pursuant/i);
-                let custName = nameMatch ? nameMatch[1].trim() : "";
-
-                let mobMatch = text.match(/Mobile\s*Number\s*[:\-]\s*([0-9]{10})/i) || text.match(/([6-9]\d{9})/);
-                let mobNo = mobMatch ? mobMatch[1].trim() : "";
-
-                let addrMatch = text.match(/Customer\s*Address\s*[:\-]\s*([^\n\r]+(?:\r?\n[^\n\r]+)*)/i);
-                let custAddr = addrMatch ? addrMatch[1].replace(/\s+/g, ' ').trim() : "";
-
-                let brandMatch = text.match(/Product\s*Brand\s*[:\-]\s*([^\n\r]+)/i);
-                let brand = brandMatch ? brandMatch[1].trim() : "VIVO";
-
-                let modelMatch = text.match(/Product\s*Model\s*[:\-]\s*([^\n\r]+)/i);
-                let model = modelMatch ? modelMatch[1].trim() : "";
-                let fullProductDesc = `${brand} - ${model}`.trim();
-
-                let costMatch = text.match(/A\.Product\s*Cost\s*([0-9]+)/i) || text.match(/Product\s*Cost[^\d]*([0-9]+)/i);
-                let prodCost = costMatch ? costMatch[1].trim() : "0";
-
-                let dpMatch = text.match(/E\.Total\s*Amount\s*to\s*be\s*collected[^\d]*([0-9]+)/i) || text.match(/Total\s*Amount\s*to\s*be\s*collected[^\d]*([0-9]+)/i);
-                let dpAmt = dpMatch ? dpMatch[1].trim() : "";
-
-                let loanMatch = text.match(/(?:Sub-Sanction\s*Letter|Loan\s*ID|Ref|Agreement)[^\w]*([A-Z0-9\/\-]+)/i) || text.match(/(TVS\/[A-Z0-9\/\-]+)/i) || text.match(/(3209CD[0-9]+)/i);
-                let rawLoan = loanMatch ? loanMatch[1].trim() : "3209CD" + Math.floor(100000 + Math.random() * 900000);
-                
-                let cleanLoan = rawLoan.replace(/^.*?(?:TVS\/CDL\/DO\/)/i, '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-                let formattedLoanId = "WB" + cleanLoan.replace(/^WB/, '');
-
-                document.getElementById('prevLoanId').value = formattedLoanId;
-                document.getElementById('prevCustName').value = custName;
-                document.getElementById('prevCustMob').value = mobNo;
-                document.getElementById('prevCustAddr').value = custAddr;
-                document.getElementById('prevProductModel').value = fullProductDesc;
-                document.getElementById('prevProductRate').value = prodCost;
-                document.getElementById('prevDpAmount').value = dpAmt;
-
-                hideSajoLoader();
-                document.getElementById('sanctionPreviewModal').style.display = 'block';
-
-            } catch(err) {
-                hideSajoLoader();
-                console.error(err);
-                alert("❌ Sajo AI Scan failed. Please check image clarity.");
-            }
-        }
-
-        function applySanctionDataToInvoice() {
-            let loanId = document.getElementById('prevLoanId').value.trim();
-            let name = document.getElementById('prevCustName').value.trim();
-            let mob = document.getElementById('prevCustMob').value.trim();
-            let addr = document.getElementById('prevCustAddr').value.trim();
-            let product = document.getElementById('prevProductModel').value.trim();
-            let rate = document.getElementById('prevProductRate').value.trim();
-            let dp = document.getElementById('prevDpAmount').value.trim();
-
-            if(name || addr || mob || loanId) {
-                document.getElementById('customerDetails').value = `Loan ID: ${loanId}\nCustomer Name: ${name}\nMobile Number: ${mob}\nCustomer Address: ${addr}`;
-            }
-
-            if(dp) {
-                document.getElementById('dpAmount').value = dp;
-                document.getElementById('tvsToggle').checked = true;
-                toggleTVSStamp();
-            }
-
-            let firstRow = document.querySelector("#itemBody tr");
-            if(firstRow) {
-                if(product) firstRow.querySelector("textarea").value = product;
-                if(rate) {
-                    firstRow.querySelector(".rate").value = rate;
-                    calculateTotal();
-                }
-            } else if(product) {
-                addRow();
-                let tr = document.querySelector("#itemBody").lastElementChild;
-                tr.querySelector("textarea").value = product;
-                if(rate) {
-                    tr.querySelector(".rate").value = rate;
-                    calculateTotal();
-                }
-            }
-
-            document.getElementById('sanctionPreviewModal').style.display = 'none';
-            alert("✅ Sajo AI successfully applied sanction data!");
-        }
-
-        async function runAI_OCR() {
-            const file = document.getElementById('ocrImageInput').files[0];
-            const statusText = document.getElementById('ocrStatus');
-            const pFill = document.getElementById('ocrProgressFill');
-            if(!file) return alert("Select an image.");
-            statusText.innerText = "⏳ Sajo AI initializing...";
-            document.getElementById('ocrProgressBg').style.display = "block";
-            
-            try {
-                const worker = await Tesseract.createWorker("eng", 1, {
-                    logger: m => { if (m.status === 'recognizing text') pFill.style.width = Math.round(m.progress * 100) + "%"; }
-                });
-                const { data: { text } } = await worker.recognize(file);
-                await worker.terminate();
-                
-                const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 2);
-                let validLines = lines.filter(l => !/tax\s*invoice|invoice|gstin/i.test(l));
-                
-                let gstinMatch = text.match(/\d{2}[A-Z]{5}\d{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}/i);
-                let phoneMatch = text.match(/(?:(?:\+|0{0,2})91[\s-]?)?[6-9]\d{9}/);
-                
-                if(gstinMatch) document.getElementById('new_gstin').value = gstinMatch[0].toUpperCase();
-                if(phoneMatch) document.getElementById('new_contact').value = phoneMatch[0].replace(/\D/g, '').slice(-10);
-                if(validLines.length > 0) document.getElementById('new_name').value = validLines[0];
-
-                const propLine = lines.find(l => /prop|pro\.|owner|name:/i.test(l));
-                if(propLine) {
-                    document.getElementById('new_prop').value = propLine.replace(/proprietor|prop\.|pro\.|owner|name:/i, '').replace(/[-:]/g, '').trim();
-                }
-
-                const pinMatch = text.match(/[1-9][0-9]{5}/);
-                const distMatch = text.match(/Dist[\.\-\:\s]+([A-Za-z]+)/i);
-                if(distMatch) {
-                    document.getElementById('new_short_addr').value = distMatch[1];
-                } else if (pinMatch) {
-                    let pinLine = lines.find(l => l.includes(pinMatch[0]));
-                    if(pinLine) {
-                        let words = pinLine.replace(pinMatch[0], '').replace(/[-:,pin]/gi, '').trim().split(' ');
-                        document.getElementById('new_short_addr').value = words[words.length - 1] || "";
-                    }
-                }
-
-                let addressLines = validLines.slice(1, 5).filter(l => !/prop|pro\.|owner/i.test(l) && !/[6-9]\d{9}/.test(l) && !/\d{2}[A-Z]{5}\d{4}/i.test(l));
-                document.getElementById('new_address').value = addressLines.join(", ");
-                
-                statusText.style.color = "green";
-                statusText.innerText = "✅ Sajo AI Extraction Complete!";
-            } catch (e) { 
-                statusText.style.color = "red";
-                statusText.innerText = "❌ Sajo AI Scan Failed."; 
-            }
-        }
-
-        function exportDealersExcel() {
-            let cd = JSON.parse(localStorage.getItem("custom_dealers")) || [];
-            if(cd.length === 0) return alert("Empty Custom DB");
-            XLSX.writeFile(XLSX.utils.book_append_sheet(XLSX.utils.book_new(), XLSX.utils.json_to_sheet(cd), "Dealers"), "DB.xlsx");
-        }
-
-        function importDealersExcel(e) {
-            let file = e.target.files[0]; if(!file) return;
-            let reader = new FileReader();
-            reader.onload = function(evt) {
-                let json = XLSX.utils.sheet_to_json(XLSX.read(new Uint8Array(evt.target.result), {type: 'array'}).Sheets[XLSX.read(new Uint8Array(evt.target.result), {type: 'array'}).SheetNames[0]]);
-                let cd = JSON.parse(localStorage.getItem("custom_dealers")) || [];
-                json.forEach(row => {
-                    if(cd.length < userAllowedLimit && row.name) cd.push({id: "IMP_"+Date.now(), name: String(row.name).toUpperCase(), prop: row.prop||"", address: row.address||"", short_addr: row.short_addr||"", contact: row.contact||"", gstin: row.gstin||""});
-                });
-                localStorage.setItem("custom_dealers", JSON.stringify(cd)); initDealersList(); alert("Imported!");
-            }; reader.readAsArrayBuffer(file);
-        }
-
-        // ==========================================
-        // 6. INVOICE CORE & MANUAL IMEI INPUT
-        // ==========================================
-        const tvsStamp = document.getElementById('tvsStampBox');
-        let isDragging = false, offX=0, offY=0;
-        tvsStamp.addEventListener('mousedown', e => { if(e.target.tagName !== 'INPUT'){ isDragging=true; offX=e.clientX-tvsStamp.getBoundingClientRect().left; offY=e.clientY-tvsStamp.getBoundingClientRect().top;} });
-        document.addEventListener('mousemove', e => { if(isDragging){ e.preventDefault(); let c=document.getElementById('invoiceArea').getBoundingClientRect(); tvsStamp.style.left=(e.clientX-c.left-offX)+'px'; tvsStamp.style.top=(e.clientY-c.top-offY)+'px'; tvsStamp.style.right='auto';} });
-        document.addEventListener('mouseup', () => isDragging=false);
-
-        function toggleTVSStamp() { document.getElementById("tvsStampBox").style.display = document.getElementById("tvsToggle").checked ? "block" : "none"; }
-        function updateDealerInfo() {
-            const d = allDealers.find(x => x.id === document.getElementById("dealerSelect").value);
-            if (d) {
-                document.getElementById("h_name").innerText = d.name; document.getElementById("h_address").innerText = d.address; document.getElementById("h_contact").innerText = d.contact; document.getElementById("h_gstin").innerText = d.gstin;
-                document.getElementById("dealerStampBox").style.display = "block"; document.getElementById("auth_name_fallback").style.display = "none";
-                document.getElementById("ds_name").innerText = d.name; document.getElementById("ds_addr").innerText = d.short_addr; document.getElementById("ds_prop").innerText = d.prop;
-            } else { document.getElementById("dealerStampBox").style.display = "none"; document.getElementById("auth_name_fallback").style.display = "block"; }
-        }
-
-        function addRow() {
-            rowCount++;
-            const tbody = document.getElementById("itemBody");
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td class="col-sno text-center">${rowCount}</td>
-                <td class="col-desc">
-                    <textarea class="print-input" placeholder="Item description..."></textarea>
-                    <div style="display:flex; gap:5px; margin-top:4px;" class="no-print">
-                        <input type="text" class="imei-input" placeholder="Enter IMEI / Serial No..." style="font-size:10px; padding:2px; height:20px;">
-                        <button class="btn btn-blue" style="font-size:9px; padding:2px 5px; min-width:auto;" onclick="appendIMEI(this)">+ IMEI</button>
-                    </div>
-                </td>
-                <td class="col-qty"><input type="number" value="1" min="1" class="qty print-input text-center" oninput="calculateTotal()"></td>
-                <td class="col-rate"><input type="number" value="0" min="0" class="rate print-input text-right" oninput="calculateTotal()"></td>
-                <td class="col-amt amount">0.00</td>
-            `;
-            tbody.appendChild(tr);
-        }
-
-        function appendIMEI(btn) {
-            let container = btn.parentElement;
-            let imeiVal = container.querySelector(".imei-input").value.trim();
-            let textarea = container.parentElement.querySelector("textarea");
-            if(imeiVal) {
-                textarea.value += (textarea.value ? "\n" : "") + "IMEI / Serial: " + imeiVal;
-                container.querySelector(".imei-input").value = "";
-            } else {
-                alert("Please enter IMEI number first.");
-            }
-        }
-
-        function calculateTotal() {
-            const isInc = document.getElementById("inclusiveGst").checked; const gstRate = parseFloat(document.getElementById("gstRate").value); const div = 1 + (gstRate/100);
-            let taxVal = 0;
-            document.querySelectorAll("#itemBody tr").forEach(row => {
-                let amt = (parseFloat(row.querySelector(".qty").value)||0) * (isInc ? ((parseFloat(row.querySelector(".rate").value)||0)/div) : (parseFloat(row.querySelector(".rate").value)||0));
-                row.querySelector(".amount").innerText = amt.toFixed(2); taxVal += amt;
-            });
-            document.getElementById("subTotal").innerText = taxVal.toFixed(2);
-            let cgst=0, sgst=0;
-            if(gstRate>0){ cgst = sgst = taxVal * ((gstRate/2)/100); document.getElementById("cgstPerc").innerText = document.getElementById("sgstPerc").innerText = gstRate/2; }
-            else { document.getElementById("cgstPerc").innerText = document.getElementById("sgstPerc").innerText = "0"; }
-            document.getElementById("cgstAmt").innerText = cgst.toFixed(2); document.getElementById("sgstAmt").innerText = sgst.toFixed(2);
-            let raw = taxVal + cgst + sgst; document.getElementById("roundOff").innerText = (Math.round(raw) - raw).toFixed(2); document.getElementById("grandTotal").innerText = Math.round(raw).toFixed(2);
-            document.getElementById("wordsText").innerText = "Rupees " + inWords(Math.round(raw));
-        }
-
-        function inWords(num) {
-            let a = ['','One ','Two ','Three ','Four ', 'Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen ']; let b = ['', '', 'Twenty','Thirty','Forty','Fifty', 'Sixty','Seventy','Eighty','Ninety'];
-            if ((num = num.toString()).length > 9) return 'Overflow'; let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
-            if (!n) return; let str = '';
-            str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : ''; str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : ''; str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'Thousand ' : ''; str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'Hundred ' : ''; str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) + 'Only' : 'Only'; return str === 'Only' ? 'Zero Only' : str;
-        }
-
-        // ==========================================
-        // 7. HISTORY & PDF (WITH SAJO AI LOADER)
-        // ==========================================
-        function saveInvoice() {
-            const invNo = document.getElementById("invoiceNo").value; if(!invNo) return alert("Need Invoice No!");
-            showSajoLoader("Sajo AI is compiling & saving ledger entry...");
-            
-            setTimeout(() => {
-                let db = JSON.parse(localStorage.getItem("saved_invoices_history")) || {};
-                let items = []; 
-                document.querySelectorAll("#itemBody tr").forEach(r => {
-                    items.push({ 
-                        desc: r.querySelector("textarea").value, 
-                        qty: r.querySelector(".qty").value, 
-                        rate: r.querySelector(".rate").value 
-                    });
-                });
-                db[invNo] = { timestamp: Date.now(), currentDate: document.getElementById("currentDate").value, invoiceNo: invNo, customerName: document.getElementById("customerDetails").value.split('\n')[0]||"Unknown", customerDetails: document.getElementById("customerDetails").value, dealerId: document.getElementById("dealerSelect").value, dealerName: allDealers.find(d=>d.id===document.getElementById("dealerSelect").value)?.name||"N/A", totalAmount: document.getElementById("grandTotal").innerText, gstRate: document.getElementById("gstRate").value, inclusiveGst: document.getElementById("inclusiveGst").checked, tvsToggle: document.getElementById("tvsToggle").checked, dpAmount: document.getElementById("dpAmount").value, items: items };
-                localStorage.setItem("saved_invoices_history", JSON.stringify(db)); 
-                hideSajoLoader();
-                alert("Saved successfully via Sajo AI!");
-                renderDashboardCards();
-            }, 500);
-        }
-
-        function openHistoryModal() {
-            showSajoLoader("Sajo AI is fetching ledger history...");
-            setTimeout(() => {
-                document.getElementById("historyModal").style.display = "block";
-                let db = JSON.parse(localStorage.getItem("saved_invoices_history")) || {};
-                let arr = Object.values(db).sort((a,b)=>b.timestamp-a.timestamp);
-                let h = `<thead><tr><th>Date</th><th>Inv No</th><th>Customer</th><th>Dealer</th><th>Total</th><th>Action</th></tr></thead><tbody>`;
-                if(arr.length===0) h+=`<tr><td colspan="6">No Records</td></tr>`;
-                arr.forEach(d => { h+=`<tr><td>${d.currentDate}</td><td><b>${d.invoiceNo}</b></td><td>${d.customerName}</td><td>${d.dealerName}</td><td>₹ ${d.totalAmount}</td><td><button style="background:var(--primary-blue); color:white; border:none; padding:4px 8px; border-radius:3px;" onclick="loadInvoice('${d.invoiceNo}'); closeHistoryModal(); switchView('apply');">Load</button></td></tr>`; });
-                document.getElementById("historyTable").innerHTML = h + `</tbody>`;
-                hideSajoLoader();
-            }, 300);
-        }
-        function closeHistoryModal() { document.getElementById("historyModal").style.display = "none"; }
-
-        function loadInvoice(inv) {
-            let data = (JSON.parse(localStorage.getItem("saved_invoices_history")) || {})[inv];
-            if(data) {
-                document.getElementById("dealerSelect").value=data.dealerId||""; updateDealerInfo(); document.getElementById("gstRate").value=data.gstRate; document.getElementById("inclusiveGst").checked=data.inclusiveGst; document.getElementById("customerDetails").value=data.customerDetails; document.getElementById("invoiceNo").value=data.invoiceNo; document.getElementById("currentDate").value=data.currentDate; document.getElementById("tvsToggle").checked=data.tvsToggle; toggleTVSStamp(); document.getElementById("dpAmount").value=data.dpAmount;
-                document.getElementById("itemBody").innerHTML=""; rowCount=0;
-                (data.items||[]).forEach(i => { 
-                    addRow(); 
-                    let tr=document.getElementById("itemBody").lastElementChild; 
-                    tr.querySelector("textarea").value=i.desc; 
-                    tr.querySelector(".qty").value=i.qty; 
-                    tr.querySelector(".rate").value=i.rate; 
-                });
-                calculateTotal();
-            }
-        }
-
-        function downloadCurrentAsPDF() {
-            updateInvoiceWatermark();
-            showSajoLoader("Sajo AI is generating single-page A4 PDF...");
-            setTimeout(() => {
-                const element = document.getElementById('invoiceArea');
-                html2pdf().set({ 
-                    margin: 0, 
-                    filename: (document.getElementById('invoiceNo').value || 'Invoice') + '.pdf', 
-                    image: { type: 'jpeg', quality: 0.98 }, 
-                    html2canvas: { scale: 2, useCORS: true }, 
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
-                }).from(element).save().then(() => {
-                    hideSajoLoader();
-                });
-            }, 400);
-        }
-
-        function loadAndDownloadPDF(invNo) {
-            loadInvoice(invNo);
-            setTimeout(() => { downloadCurrentAsPDF(); }, 500);
-        }
-    </script>
-<div id="bizNav"></div>
-<script src="shared.js"></script>
-<script>
-  if (typeof requireAuth === "function") {
-    const _bizUser = requireAuth();
-    if (_bizUser) {
-      document.getElementById("bizNav").innerHTML = renderAppNav("inv");
-      initDonatePopup();
-    }
-  }
-  
-// Bridge original Invoice Master Pro saves to Google Sheets API seamlessly
-if (typeof saveInvoice === "function") {
-  const _origSave = saveInvoice;
-  saveInvoice = async function() {
-    _origSave();
-    try {
-      const u = getSessionUser();
-      if (u && typeof apiCall === "function") {
-        await apiCall({
-          action: "saveInvoice",
-          email: u.email,
-          invoiceNo: (document.getElementById("invoiceNo")||{}).value || ("INV-"+Date.now()),
-          date: (document.getElementById("currentDate")||{}).value || new Date().toLocaleDateString("en-IN"),
-          dealerName: (document.getElementById("h_name")||{}).innerText || "",
-          customerName: ((document.getElementById("customerDetails")||{}).value || "").split("\n")[0] || "Customer",
-          totalAmount: (document.getElementById("grandTotal")||{}).innerText || "0",
-          payload: { source: "invoice.html" }
-        });
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const u = requireAuth();
+    document.getElementById("nav").innerHTML = renderAppNav('inv');
+    initDonatePopup();
+    invDate.value = new Date().toLocaleDateString("en-IN");
+    let dealers = [];
+
+    async function loadCustomDealers() {
+      const res = await apiCall({ action: "getDealers", email: u.email, role: u.role });
+      if (res.ok && res.dealers.length) {
+        dealers = [...res.dealers];
+        renderDealerDropdown();
       }
-    } catch (e) {}
-  };
-}
-
-</script>
+    }
+    function renderDealerDropdown() {
+      dealerSelect.innerHTML = '<option value="">-- Choose Dealer --</option>' +
+        dealers.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+    }
+    async function unlockDefaultDealers() {
+      const pin = prompt("Enter Default Dealer Unlock PIN:");
+      if (!pin) return;
+      const res = await apiCall({ action: "unlockDefaultDealers", pin });
+      if (res.ok) {
+        dealers = [...res.dealers, ...dealers];
+        renderDealerDropdown();
+        alert("✅ Default Dealers Unlocked!");
+      } else alert("❌ " + res.msg);
+    }
+    function applyDealer() {
+      const d = dealers.find(x => x.id === dealerSelect.value);
+      if (d) { pDealer.innerText = d.name; pAddr.innerText = d.address; pGstin.innerText = d.gstin; }
+    }
+    function syncPreview() {
+      pInvNo.innerText = invNo.value; pDate.innerText = invDate.value;
+      pCust.innerText = custDetails.value || "-"; pDesc.innerText = itemDesc.value || "-";
+      const total = Number(itemAmt.value || 0), rate = Number(gstRate.value || 0);
+      const taxable = total / (1 + rate/100);
+      const tax = total - taxable;
+      pTaxable.innerText = taxable.toFixed(2);
+      pCgst.innerText = (tax/2).toFixed(2);
+      pSgst.innerText = (tax/2).toFixed(2);
+      pTotal.innerText = Math.round(total).toFixed(2);
+      if (dpAmt.value.trim()) { pTvsStamp.style.display = "block"; pDp.innerText = dpAmt.value.trim(); }
+      else pTvsStamp.style.display = "none";
+    }
+    async function runOcr() {
+      const f = ocrFile.files[0]; if (!f) return alert("Select image first.");
+      const w = await Tesseract.createWorker("eng");
+      const { data: { text } } = await w.recognize(f);
+      await w.terminate();
+      const mob = (text.match(/[6-9]\d{9}/) || [""])[0];
+      custDetails.value = `Mobile: ${mob}\n` + text.slice(0, 180).trim();
+      syncPreview();
+      alert("✅ OCR complete! Please review details.");
+    }
+    async function saveCloudInvoice() {
+      syncPreview();
+      const res = await apiCall({
+        action: "saveInvoice", email: u.email, invoiceNo: invNo.value, date: invDate.value,
+        dealerName: pDealer.innerText, customerName: (custDetails.value || "").split("\n")[0] || "Customer",
+        totalAmount: pTotal.innerText,
+        payload: { custDetails: custDetails.value, itemDesc: itemDesc.value, itemAmt: itemAmt.value, gstRate: gstRate.value, dpAmt: dpAmt.value }
+      });
+      alert((res.ok ? "✅ " : "🚫 ") + res.msg);
+    }
+    async function loadCloudHistory() {
+      historyBox.style.display = "block";
+      historyList.innerText = "Loading from Google Sheets...";
+      const res = await apiCall({ action: "getInvoices", email: u.email, role: u.role });
+      if (!res.ok) return historyList.innerText = res.msg;
+      historyList.innerHTML = res.invoices.map(i => `<div style="padding:8px 0;border-bottom:1px solid #E2E8F0;"><b>${i.invoiceNo}</b> · ${i.customerName} · ₹${i.totalAmount} (${i.date})</div>`).join("") || "No cloud invoices yet.";
+    }
+    function downloadPdf() {
+      syncPreview();
+      html2pdf().set({ margin: 0, filename: (invNo.value || "Invoice") + ".pdf", jsPDF: { unit: "mm", format: "a4", orientation: "portrait" } }).from(invoiceArea).save();
+    }
+    syncPreview();
+    loadCustomDealers();
+  </script>
 </body>
 </html>
