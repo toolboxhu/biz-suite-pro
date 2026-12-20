@@ -1,80 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>BizSuite Pro | Brutalism Cloud Business Suite</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BizSuite Pro">
+  <link rel="manifest" href="manifest.json">
+  <title>BizSuite Pro | Install App</title>
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
   <style>
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; }
-    body { background:#E0E7FF; color:#000; min-height:100vh; padding:24px 16px; }
-    .container { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1.2fr 0.9fr; gap:24px; align-items:start; }
-    @media(max-width:850px){ .container { grid-template-columns:1fr; } }
-    .card { background:#fff; border:4px solid #000; box-shadow:8px 8px 0 #000; padding:24px; }
-    .badge { display:inline-block; background:#FFEB3B; border:3px solid #000; padding:4px 10px; font-size:12px; font-weight:700; margin-bottom:12px; }
-    h1 { font-size:32px; line-height:1.15; margin-bottom:10px; }
-    .subtitle { font-size:14px; margin-bottom:18px; line-height:1.5; }
-    .features-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
-    @media(max-width:520px){ .features-grid { grid-template-columns:1fr; } }
-    .feat { background:#F8FAFC; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:12px; }
-    .feat h3 { font-size:14px; margin-bottom:4px; }
-    .feat p { font-size:12px; line-height:1.4; }
-    .tabs { display:flex; gap:8px; margin:16px 0; }
-    .tab { flex:1; padding:10px; border:3px solid #000; background:#f3f4f6; font-weight:700; cursor:pointer; font-size:12px; }
-    .tab.active { background:#FFEB3B; box-shadow:3px 3px 0 #000; }
-    input { width:100%; padding:12px; border:3px solid #000; margin-bottom:12px; font-size:14px; font-weight:700; }
-    .btn { width:100%; padding:12px; border:3px solid #000; box-shadow:5px 5px 0 #000; background:#00E676; font-weight:700; font-size:14px; cursor:pointer; }
-    .btn:active { transform:translate(2px,2px); box-shadow:3px 3px 0 #000; }
-    .hidden { display:none; }
-    #msg { margin-top:12px; font-size:12px; font-weight:700; text-align:center; }
-    .donate-box { margin-top:18px; background:#FFEB3B; border:3px solid #000; padding:12px; font-size:12px; font-weight:700; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; -webkit-tap-highlight-color:transparent; }
+    body { background:#F4F4F0; color:#000; min-height:100vh; }
+    
+  body { background:#E0E7FF; padding:16px 14px 36px; }
+  .wrap { max-width:960px; margin:0 auto; display:grid; grid-template-columns:1.1fr 0.9fr; gap:18px; }
+  @media(max-width:800px){ .wrap { grid-template-columns:1fr; } }
+  .card { background:#fff; border:4px solid #000; box-shadow:6px 6px 0 #000; padding:18px; border-radius:14px; }
+  .install-card { background:#00E676; border:4px solid #000; box-shadow:5px 5px 0 #000; padding:14px; border-radius:14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .install-btn { background:#000; color:#FFEB3B; border:none; padding:10px 14px; font-weight:700; font-size:12px; border-radius:8px; cursor:pointer; flex-shrink:0; }
+  .badge { display:inline-block; background:#FFEB3B; border:2px solid #000; padding:4px 8px; font-size:11px; font-weight:700; margin-bottom:10px; border-radius:6px; }
+  h1 { font-size:26px; margin-bottom:8px; }
+  .subtitle { font-size:13px; margin-bottom:14px; line-height:1.45; }
+  .features-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media(max-width:480px){ .features-grid { grid-template-columns:1fr; } }
+  .feat { background:#F8FAFC; border:3px solid #000; padding:10px; border-radius:10px; }
+  .feat h3 { font-size:13px; margin-bottom:3px; }
+  .feat p { font-size:11px; line-height:1.35; }
+  .tabs { display:flex; gap:6px; margin:14px 0; }
+  .tab { flex:1; padding:10px 6px; border:3px solid #000; background:#f3f4f6; font-weight:700; cursor:pointer; font-size:12px; border-radius:8px; }
+  .tab.active { background:#FFEB3B; box-shadow:3px 3px 0 #000; }
+  input { width:100%; padding:13px; border:3px solid #000; margin-bottom:10px; font-size:14px; font-weight:700; border-radius:10px; }
+  .btn { width:100%; padding:14px; border:3px solid #000; box-shadow:4px 4px 0 #000; background:#00E676; font-weight:700; font-size:14px; cursor:pointer; border-radius:10px; }
+  .btn:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #000; }
+  .hidden { display:none; }
+  #msg { margin-top:12px; font-size:12px; font-weight:700; text-align:center; }
+  .donate-box { margin-top:14px; background:#FFEB3B; border:3px solid #000; padding:10px; font-size:12px; font-weight:700; border-radius:10px; text-align:center; }
+
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Left: All Features Overview -->
-    <div class="card">
-      <span class="badge">☁️ GOOGLE SHEETS & DRIVE CLOUD POWERED</span>
-      <h1>⚡ BIZSUITE PRO</h1>
-      <p class="subtitle">
-        All-in-one fintech, retail billing, document signing, and UPI collection suite in a crisp Brutalism UI. Zero offline browser memory loss—everything runs live on cloud storage.
-      </p>
-
-      <div class="features-grid">
-        <div class="feat">
-          <h3>🧾 Invoice Master Pro</h3>
-          <p>GST A4 invoices, Sajo AI Sanction Letter OCR, IMEI tracking, PDF export & Default Dealer Login (PIN-protected).</p>
-        </div>
-        <div class="feat">
-          <h3>✍️ TVS NACH Signer</h3>
-          <p>Upload NACH PDFs, place realistic Reenie Beanie signatures, crop & download camera-style signed forms.</p>
-        </div>
-        <div class="feat">
-          <h3>🟦 Stamp & Seal Tool</h3>
-          <p>Drag & drop TVS Credit DP seals and Proprietor stamps onto any bill or photo with undo/redo & rotation.</p>
-        </div>
-        <div class="feat">
-          <h3>📲 Collect Master UPI</h3>
-          <p>Generate branded UPI payment standees, 1-tap GPay/PhonePe/Paytm intents & QR standee downloads.</p>
-        </div>
-        <div class="feat">
-          <h3>🧰 Toolbox Hub Tab</h3>
-          <p>Direct access to integrated utility tools from Toolbox Hub inside a single unified workspace.</p>
-        </div>
-        <div class="feat">
-          <h3>💬 Open Forum & Cloud</h3>
-          <p>Discuss issues with other users, enjoy 2 free bills/day, and go PRO for unlimited billing without popups.</p>
-        </div>
+  <div style="max-width:960px;margin:0 auto;">
+    <div class="install-card">
+      <div style="font-size:12px;font-weight:700;line-height:1.3;">
+        📲 <b>Install BizSuite Pro App</b><br>
+        <span style="font-size:11px;">Android home screen-e app install kore fast use korun!</span>
       </div>
-
-      <div class="donate-box">
-        💛 Support Admin / PRO Upgrade UPI: <span style="user-select:all;background:#fff;padding:2px 6px;border:2px solid #000;">mobileandmoreshop@ibl</span>
-      </div>
+      <button class="install-btn" onclick="triggerManualInstall()">INSTALL</button>
     </div>
+  </div>
 
-    <!-- Right: Login / Registration / Forgot Password -->
+  <div class="wrap">
+    <!-- Login / Register / Forgot FIRST on mobile for instant access -->
     <div class="card">
-      <h2 style="font-size:20px;">ACCOUNT ACCESS</h2>
-      <p style="font-size:12px;margin-top:4px;">Free Plan: 2 bills/day | PRO: Unlimited</p>
+      <h2 style="font-size:19px;">⚡ ACCOUNT ACCESS</h2>
+      <p style="font-size:11px;margin-top:4px;">Free Plan: 2 bills/day | PRO: Unlimited</p>
 
       <div class="tabs">
         <button class="tab active" onclick="showTab('login')">LOGIN</button>
@@ -96,12 +78,30 @@
       </div>
 
       <div id="forgotBox" class="hidden">
-        <p style="font-size:12px;margin-bottom:10px;">Enter your registered email—your password will be sent directly to your inbox.</p>
+        <p style="font-size:12px;margin-bottom:10px;">Registered email din—password email-e pathano hobe.</p>
         <input type="email" id="f_email" placeholder="Registered Email">
-        <button class="btn" style="background:#FFEB3B;" onclick="doForgot()">SEND PASSWORD TO EMAIL</button>
+        <button class="btn" style="background:#FFEB3B;" onclick="doForgot()">SEND PASSWORD</button>
       </div>
 
       <div id="msg"></div>
+      <div class="donate-box">
+        💛 Support Admin / PRO UPI:<br><span style="user-select:all;">mobileandmoreshop@ibl</span>
+      </div>
+    </div>
+
+    <!-- All Features -->
+    <div class="card">
+      <span class="badge">☁️ GOOGLE SHEETS & DRIVE CLOUD</span>
+      <h1>BIZSUITE PRO</h1>
+      <p class="subtitle">Mobile-first Brutalism business suite. Zero data loss—shob cloud-e save hoy.</p>
+      <div class="features-grid">
+        <div class="feat"><h3>🧾 Invoice Master Pro</h3><p>GST A4 bills, PDF export & Default Dealer Login (PIN-protected).</p></div>
+        <div class="feat"><h3>✍️ TVS NACH Signer</h3><p>NACH PDF upload, cursive sign & Google Drive save.</p></div>
+        <div class="feat"><h3>🟦 Stamp & Seal Tool</h3><p>TVS Credit DP seal & Proprietor stamp generator.</p></div>
+        <div class="feat"><h3>📲 Collect Master UPI</h3><p>Branded UPI QR & 1-tap GPay/PhonePe/Paytm pay.</p></div>
+        <div class="feat"><h3>🧰 Toolbox Hub</h3><p>Direct integrated toolboxhu.github.io tab.</p></div>
+        <div class="feat"><h3>💬 Open Forum</h3><p>Community Q&A & problem discussion board.</p></div>
+      </div>
     </div>
   </div>
 
@@ -115,18 +115,18 @@
       msg.innerText = "";
     }
     async function doLogin() {
-      msg.innerText = "Checking credentials...";
+      msg.innerText = "⏳ Checking credentials...";
       const res = await apiCall({ action:"login", email:l_email.value.trim(), password:l_pass.value });
       if (res.ok) { sessionStorage.setItem("biz_user", JSON.stringify(res.user)); location.href="dashboard.html"; }
       else msg.innerText = "❌ " + res.msg;
     }
     async function doRegister() {
-      msg.innerText = "Creating account...";
+      msg.innerText = "⏳ Creating account...";
       const res = await apiCall({ action:"register", name:r_name.value.trim(), email:r_email.value.trim(), password:r_pass.value });
       msg.innerText = (res.ok ? "✅ " : "❌ ") + res.msg;
     }
     async function doForgot() {
-      msg.innerText = "Sending email...";
+      msg.innerText = "⏳ Sending email...";
       const res = await apiCall({ action:"forgotPassword", email:f_email.value.trim() });
       msg.innerText = (res.ok ? "✅ " : "❌ ") + res.msg;
     }

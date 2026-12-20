@@ -1,22 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BizSuite Pro">
+  <link rel="manifest" href="manifest.json">
   <title>Invoice Master Pro | BizSuite Pro</title>
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    * { box-sizing:border-box; font-family:'Space Mono',monospace; }
-    body { margin:0; background:#F4F4F0; }
-    .b-btn { text-decoration:none; color:#000; border:3px solid #000; padding:4px 10px; font-weight:700; font-size:12px; background:#fff; }
-    .b-btn.active { background:#00E676; box-shadow:3px 3px 0 #000; }
-    .wrap { max-width:960px; margin:20px auto; padding:0 16px; }
-    .panel { background:#fff; border:4px solid #000; box-shadow:6px 6px 0 #000; padding:18px; margin-bottom:18px; }
-    input, select, textarea { width:100%; border:3px solid #000; padding:8px; margin-bottom:10px; font-size:13px; }
-    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .btn { background:#00E676; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:10px 14px; font-weight:700; cursor:pointer; }
-    .btn-warn { background:#FFEB3B; }
-    .a4 { background:#fff; border:3px solid #000; padding:24px; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; -webkit-tap-highlight-color:transparent; }
+    body { background:#F4F4F0; color:#000; min-height:100vh; }
+    
+  .wrap { max-width:960px; margin:14px auto; padding:0 12px; }
+  .panel { background:#fff; border:3px solid #000; box-shadow:5px 5px 0 #000; padding:14px; margin-bottom:14px; border-radius:14px; }
+  input, select, textarea { width:100%; border:3px solid #000; padding:11px; margin-bottom:10px; font-size:14px; border-radius:8px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media(max-width:600px){ .row { grid-template-columns:1fr; } }
+  .btn { background:#00E676; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:12px 14px; font-weight:700; cursor:pointer; border-radius:10px; font-size:13px; }
+  .a4 { background:#fff; border:3px solid #000; padding:16px; border-radius:10px; }
+
   </style>
 </head>
 <body>
@@ -24,49 +30,38 @@
   <div class="wrap">
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <h2 style="margin:0;">🧾 INVOICE MASTER PRO</h2>
-        <button class="btn btn-warn" onclick="unlockDefaultDealers()">🔒 Default Dealer Login</button>
+        <h2 style="font-size:17px;">🧾 INVOICE MASTER PRO</h2>
+        <button class="btn" style="background:#FFEB3B;padding:8px 12px;font-size:12px;" onclick="unlockDefaultDealers()">🔒 Dealer Login</button>
       </div>
       <div class="row">
         <div>
-          <label>Select Dealer</label>
-          <select id="dealerSelect" onchange="applyDealer()">
-            <option value="">-- Choose Dealer --</option>
-          </select>
+          <select id="dealerSelect" onchange="applyDealer()"><option value="">-- Select Dealer --</option></select>
         </div>
         <div>
-          <label>Invoice No</label>
-          <input type="text" id="invNo" value="INV-1001">
+          <input type="text" id="invNo" value="INV-1001" placeholder="Invoice No">
         </div>
       </div>
+      <textarea id="custDetails" rows="2" placeholder="Customer Name, Phone, Address"></textarea>
       <div class="row">
-        <div>
-          <label>Customer Name & Phone</label>
-          <textarea id="custDetails" rows="2" placeholder="Customer Name, Phone, Address"></textarea>
-        </div>
-        <div>
-          <label>Product / IMEI & Rate (₹)</label>
-          <input type="text" id="itemDesc" placeholder="Brand, Model, IMEI">
-          <input type="number" id="itemAmt" placeholder="Total Amount (₹)" value="0" oninput="updatePreview()">
-        </div>
+        <input type="text" id="itemDesc" placeholder="Product / Brand / IMEI">
+        <input type="number" id="itemAmt" placeholder="Total Amount (₹)" value="0" oninput="updatePreview()">
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn" onclick="saveInvoiceCloud()">💾 Save to Google Sheets</button>
-        <button class="btn" style="background:#38BDF8;" onclick="downloadPdf()">📥 Download PDF</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn" style="flex:1;" onclick="saveInvoiceCloud()">💾 Save Cloud</button>
+        <button class="btn" style="flex:1;background:#38BDF8;" onclick="downloadPdf()">📥 PDF</button>
       </div>
     </div>
 
     <div class="a4" id="printArea">
-      <h2 style="text-align:center;margin-top:0;border-bottom:2px solid #000;padding-bottom:8px;">TAX INVOICE</h2>
-      <div style="margin-bottom:12px;">
+      <h2 style="text-align:center;font-size:18px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;">TAX INVOICE</h2>
+      <div style="font-size:13px;margin-bottom:10px;">
         <strong id="pDealer">DEALER NAME</strong><br>
         <span id="pAddr">Address</span> | GSTIN: <span id="pGstin">N/A</span>
       </div>
-      <div style="margin-bottom:12px;">
-        <strong>Invoice No:</strong> <span id="pInvNo">INV-1001</span> |
-        <strong>Customer:</strong> <span id="pCust">-</span>
+      <div style="font-size:12px;margin-bottom:10px;">
+        <strong>Inv:</strong> <span id="pInvNo">INV-1001</span> | <strong>Customer:</strong> <span id="pCust">-</span>
       </div>
-      <table style="width:100%;border-collapse:collapse;border:2px solid #000;">
+      <table style="width:100%;border-collapse:collapse;border:2px solid #000;font-size:13px;">
         <thead><tr><th style="border:2px solid #000;padding:8px;text-align:left;">Description</th><th style="border:2px solid #000;padding:8px;text-align:right;">Total (₹)</th></tr></thead>
         <tbody><tr><td style="border:2px solid #000;padding:8px;" id="pDesc">-</td><td style="border:2px solid #000;padding:8px;text-align:right;font-weight:700;" id="pAmt">0.00</td></tr></tbody>
       </table>
@@ -81,7 +76,7 @@
     let dealers = [];
 
     async function unlockDefaultDealers() {
-      const pin = prompt("Enter Default Dealer Unlock PIN (verified securely on server):");
+      const pin = prompt("Enter Default Dealer Unlock PIN:");
       if (!pin) return;
       const res = await apiCall({ action: "unlockDefaultDealers", pin });
       if (res.ok) {
@@ -89,50 +84,27 @@
         dealerSelect.innerHTML = '<option value="">-- Choose Dealer --</option>' +
           dealers.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
         alert("✅ Default Dealers Unlocked!");
-      } else {
-        alert("❌ " + res.msg);
-      }
+      } else alert("❌ " + res.msg);
     }
-
     function applyDealer() {
       const d = dealers.find(x => x.id === dealerSelect.value);
-      if (d) {
-        pDealer.innerText = d.name;
-        pAddr.innerText = d.address;
-        pGstin.innerText = d.gstin;
-      }
+      if (d) { pDealer.innerText = d.name; pAddr.innerText = d.address; pGstin.innerText = d.gstin; }
     }
-
     function updatePreview() {
-      pInvNo.innerText = invNo.value;
-      pCust.innerText = custDetails.value;
-      pDesc.innerText = itemDesc.value;
-      pAmt.innerText = Number(itemAmt.value || 0).toFixed(2);
+      pInvNo.innerText = invNo.value; pCust.innerText = custDetails.value;
+      pDesc.innerText = itemDesc.value; pAmt.innerText = Number(itemAmt.value || 0).toFixed(2);
     }
-
     async function saveInvoiceCloud() {
       updatePreview();
       const res = await apiCall({
-        action: "saveInvoice",
-        email: u.email,
-        invoiceNo: invNo.value,
-        date: new Date().toLocaleDateString("en-IN"),
-        dealerName: pDealer.innerText,
-        customerName: custDetails.value || "Unknown",
-        totalAmount: pAmt.innerText,
+        action: "saveInvoice", email: u.email, invoiceNo: invNo.value,
+        date: new Date().toLocaleDateString("en-IN"), dealerName: pDealer.innerText,
+        customerName: custDetails.value || "Unknown", totalAmount: pAmt.innerText,
         payload: { itemDesc: itemDesc.value, itemAmt: itemAmt.value }
       });
-      if (!res.ok && res.limitReached) {
-        alert("🚫 " + res.msg);
-      } else {
-        alert((res.ok ? "✅ " : "❌ ") + res.msg);
-      }
+      alert((res.ok ? "✅ " : "🚫 ") + res.msg);
     }
-
-    function downloadPdf() {
-      updatePreview();
-      html2pdf().from(document.getElementById("printArea")).save(invNo.value + ".pdf");
-    }
+    function downloadPdf() { updatePreview(); html2pdf().from(document.getElementById("printArea")).save(invNo.value + ".pdf"); }
   </script>
 </body>
 </html>

@@ -1,31 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>Stamp & Seal Tool | BizSuite Pro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BizSuite Pro">
+  <link rel="manifest" href="manifest.json">
+  <title>Stamp Tool | BizSuite Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing:border-box; font-family:'Space Mono',monospace; }
-    body { margin:0; background:#F4F4F0; }
-    .b-btn { text-decoration:none; color:#000; border:3px solid #000; padding:4px 10px; font-weight:700; font-size:12px; background:#fff; }
-    .b-btn.active { background:#00E676; box-shadow:3px 3px 0 #000; }
-    .wrap { max-width:900px; margin:20px auto; padding:0 16px; }
-    .panel { background:#fff; border:4px solid #000; box-shadow:6px 6px 0 #000; padding:20px; }
-    .seal { display:inline-block; border:2px solid #154c79; color:#154c79; padding:10px 14px; font-weight:700; margin:10px 10px 10px 0; text-align:center; }
-    input { width:100%; border:3px solid #000; padding:8px; margin-bottom:10px; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; -webkit-tap-highlight-color:transparent; }
+    body { background:#F4F4F0; color:#000; min-height:100vh; }
+    
+  .wrap { max-width:640px; margin:16px auto; padding:0 14px; }
+  .panel { background:#fff; border:3px solid #000; box-shadow:5px 5px 0 #000; padding:18px; border-radius:14px; }
+  input { width:100%; border:3px solid #000; padding:12px; margin-bottom:10px; border-radius:8px; font-size:14px; }
+  .seal { display:block; border:2px solid #154c79; color:#154c79; padding:12px; font-weight:700; margin-top:12px; text-align:center; border-radius:8px; }
+
   </style>
 </head>
 <body>
   <div id="nav"></div>
   <div class="wrap">
     <div class="panel">
-      <h2>🟦 STAMP & SEAL TOOL</h2>
+      <h2 style="font-size:18px;margin-bottom:12px;">🟦 STAMP & SEAL TOOL</h2>
       <input type="text" id="shopIn" value="MOBILE AND MORE" oninput="sName.innerText=this.value">
       <input type="text" id="dpIn" value="5148" oninput="sDp.innerText=this.value">
-      <div>
-        <div class="seal">Hypothecated to<br>TVS CREDIT SERVICES LTD<br>DP Amount: <span id="sDp" style="font-family:'Caveat',cursive;font-size:22px;">5148</span></div>
-        <div class="seal"><span id="sName">MOBILE AND MORE</span><br><span style="font-family:'Caveat',cursive;font-size:20px;">Authorized Signatory</span></div>
-      </div>
+      <div class="seal">Hypothecated to<br>TVS CREDIT SERVICES LTD<br>DP Amount: <span id="sDp" style="font-family:'Caveat',cursive;font-size:24px;">5148</span></div>
+      <div class="seal"><span id="sName">MOBILE AND MORE</span><br><span style="font-family:'Caveat',cursive;font-size:22px;">Authorized Signatory</span></div>
     </div>
   </div>
   <script src="shared.js"></script>
