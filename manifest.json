@@ -1,7 +1,7 @@
 {
   "name": "BizSuite Pro",
   "short_name": "BizSuite",
-  "description": "Cloud Billing, NACH Signer, Stamp Tool & UPI Collector",
+  "description": "All-in-One Cloud Billing, NACH Signer, Stamp Tool, UPI Collector & Toolbox",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

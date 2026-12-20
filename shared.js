@@ -16,7 +16,7 @@ function showInstallBanner() {
   if (document.getElementById("pwaInstallBar")) return;
   const bar = document.createElement("div");
   bar.id = "pwaInstallBar";
-  bar.style.cssText = "position:fixed;bottom:74px;left:12px;right:12px;background:#0F172A;color:#fff;padding:12px 16px;z-index:9998;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;box-shadow:0 12px 28px rgba(15,23,42,0.22);font-family:'Plus Jakarta Sans',sans-serif;";
+  bar.style.cssText = "position:fixed;bottom:76px;left:12px;right:12px;background:#0F172A;color:#fff;padding:12px 16px;z-index:9998;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;box-shadow:0 12px 28px rgba(15,23,42,0.22);font-family:'Plus Jakarta Sans',sans-serif;";
   bar.innerHTML = `
     <div style="font-size:12px;line-height:1.35;">
       <strong style="display:block;font-size:13px;">Install BizSuite Pro</strong>
@@ -115,15 +115,15 @@ function initDonatePopup() {
   setInterval(showPopup, 90000);
 }
 
-// Ronas IT clean minimal top bar + floating bottom navigation bar
-function renderBrutalNav(active) {
+// Ronas IT Clean Topbar + Floating Bottom Navigation
+function renderAppNav(active) {
   const u = getSessionUser();
   if (!u) return "";
   const badge = u.role === "SUPER_ADMIN" ? "Admin" : (u.subStatus === "PRO" ? "PRO" : `Free ${u.billsToday || 0}/2`);
   return `
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { padding-bottom: 78px !important; }
+    body { padding-bottom: 82px !important; }
     .ronas-top { position:sticky; top:0; z-index:900; background:rgba(255,255,255,0.92); backdrop-filter:blur(12px); border-bottom:1px solid #E2E8F0; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; font-family:'Plus Jakarta Sans',sans-serif; }
     .ronas-bottom { position:fixed; bottom:0; left:0; right:0; z-index:950; background:rgba(255,255,255,0.96); backdrop-filter:blur(14px); border-top:1px solid #E2E8F0; display:flex; justify-content:space-around; padding:8px 4px calc(8px + env(safe-area-inset-bottom)); font-family:'Plus Jakarta Sans',sans-serif; }
     .rb-item { flex:1; text-align:center; text-decoration:none; color:#64748B; font-size:10px; font-weight:600; padding:4px 2px; border-radius:10px; display:flex; flex-direction:column; align-items:center; gap:2px; transition:color .15s; }

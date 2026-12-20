@@ -35,6 +35,7 @@
     </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E40AF">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="bg-slate-100 font-sans min-h-screen pb-12 relative">
 
@@ -594,7 +595,16 @@
     </script>
 <div id="bizNav"></div>
 <script src="shared.js"></script>
-<script>if(typeof requireAuth==="function"){requireAuth();document.getElementById("bizNav").innerHTML=renderBrutalNav("stamp");initDonatePopup();}</script>
+<script>
+  if (typeof requireAuth === "function") {
+    const _bizUser = requireAuth();
+    if (_bizUser) {
+      document.getElementById("bizNav").innerHTML = renderAppNav("stamp");
+      initDonatePopup();
+    }
+  }
+  
+</script>
 </body>
 </html>
 

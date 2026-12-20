@@ -28,7 +28,7 @@
   <script src="shared.js"></script>
   <script>
     const u = requireAuth();
-    document.getElementById("nav").innerHTML = renderBrutalNav('forum');
+    document.getElementById("nav").innerHTML = renderAppNav('forum');
     initDonatePopup();
     async function loadForum() {
       const res = await apiCall({ action:"getForum" });

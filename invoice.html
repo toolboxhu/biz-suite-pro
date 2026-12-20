@@ -292,6 +292,7 @@
     </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E40AF">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -1556,6 +1557,38 @@
     </script>
 <div id="bizNav"></div>
 <script src="shared.js"></script>
-<script>if(typeof requireAuth==="function"){requireAuth();document.getElementById("bizNav").innerHTML=renderBrutalNav("inv");initDonatePopup();}</script>
+<script>
+  if (typeof requireAuth === "function") {
+    const _bizUser = requireAuth();
+    if (_bizUser) {
+      document.getElementById("bizNav").innerHTML = renderAppNav("inv");
+      initDonatePopup();
+    }
+  }
+  
+// Bridge original Invoice Master Pro saves to Google Sheets API seamlessly
+if (typeof saveInvoice === "function") {
+  const _origSave = saveInvoice;
+  saveInvoice = async function() {
+    _origSave();
+    try {
+      const u = getSessionUser();
+      if (u && typeof apiCall === "function") {
+        await apiCall({
+          action: "saveInvoice",
+          email: u.email,
+          invoiceNo: (document.getElementById("invoiceNo")||{}).value || ("INV-"+Date.now()),
+          date: (document.getElementById("currentDate")||{}).value || new Date().toLocaleDateString("en-IN"),
+          dealerName: (document.getElementById("h_name")||{}).innerText || "",
+          customerName: ((document.getElementById("customerDetails")||{}).value || "").split("\n")[0] || "Customer",
+          totalAmount: (document.getElementById("grandTotal")||{}).innerText || "0",
+          payload: { source: "invoice.html" }
+        });
+      }
+    } catch (e) {}
+  };
+}
+
+</script>
 </body>
 </html>
