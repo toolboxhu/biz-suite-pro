@@ -1,48 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-  <meta name="theme-color" content="#000000">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="BizSuite Pro">
-  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#1E40AF"><link rel="manifest" href="manifest.json">
   <title>Dashboard | BizSuite Pro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; -webkit-tap-highlight-color:transparent; }
-    body { background:#F4F4F0; color:#000; min-height:100vh; }
-    
-  .wrap { max-width:960px; margin:16px auto; padding:0 14px; }
-  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
-  @media(min-width:720px){ .grid { grid-template-columns:repeat(3, 1fr); } }
-  .tile { background:#fff; border:3px solid #000; box-shadow:5px 5px 0 #000; padding:16px 14px; text-decoration:none; color:#000; display:flex; flex-direction:column; gap:6px; border-radius:14px; }
-  .tile:active { transform:translate(2px,2px); box-shadow:3px 3px 0 #000; }
-  .tile h3 { font-size:15px; }
-  .tile p { font-size:11px; line-height:1.4; }
-
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans',sans-serif; }
+    body { background:#F5F7FA; color:#0F172A; }
+    .wrap { max-width:960px; margin:18px auto; padding:0 16px; }
+    .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+    @media(min-width:720px){ .grid { grid-template-columns:repeat(3, 1fr); } }
+    .tile { background:#fff; border:1px solid #E2E8F0; border-radius:20px; padding:18px 16px; text-decoration:none; color:#0F172A; box-shadow:0 4px 14px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:6px; transition:transform .15s; }
+    .tile:active { transform:scale(0.98); }
+    .ico-box { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:2px; }
+    .tile h3 { font-size:15px; font-weight:800; }
+    .tile p { font-size:12px; color:#64748B; line-height:1.4; }
   </style>
 </head>
 <body>
   <div id="nav"></div>
   <div class="wrap">
-    <h1 style="font-size:20px;margin-bottom:4px;">HI, <span id="uName">USER</span> 👋</h1>
-    <p style="font-size:12px;margin-bottom:14px;">Tap any tool below to start:</p>
+    <h1 style="font-size:22px;font-weight:800;margin-bottom:4px;">Welcome, <span id="uName">User</span></h1>
+    <p style="font-size:13px;color:#64748B;margin-bottom:16px;">Choose a module to open with full original features.</p>
     <div class="grid">
-      <a href="invoice.html" class="tile" style="background:#DBEAFE;"><h3>🧾 Invoice</h3><p>GST bills, Default Dealer Login & PDF.</p></a>
-      <a href="nach.html" class="tile" style="background:#DCFCE7;"><h3>✍️ NACH</h3><p>Sign PDF & save to Google Drive.</p></a>
-      <a href="stamp.html" class="tile" style="background:#FEF9C3;"><h3>🟦 Stamp</h3><p>TVS Credit DP & Proprietor seals.</p></a>
-      <a href="collect.html" class="tile" style="background:#FCE7F3;"><h3>📲 Collect</h3><p>UPI QR standee & 1-tap pay.</p></a>
-      <a href="toolbox.html" class="tile" style="background:#E0E7FF;"><h3>🧰 Toolbox</h3><p>Integrated Toolbox Hub utilities.</p></a>
-      <a href="forum.html" class="tile" style="background:#FFEDD5;"><h3>💬 Forum</h3><p>Ask & discuss problems.</p></a>
+      <a href="invoice.html" class="tile"><div class="ico-box" style="background:#EFF6FF;">🧾</div><h3>Invoice Master Pro</h3><p>Exact A4 GST bill, Sajo AI OCR & Dealer Login.</p></a>
+      <a href="nach.html" class="tile"><div class="ico-box" style="background:#ECFDF5;">✍️</div><h3>TVS NACH Signer</h3><p>Cursive signature & PDF form export.</p></a>
+      <a href="stamp.html" class="tile"><div class="ico-box" style="background:#FEFCE8;">🟦</div><h3>Stamp & Seal Tool</h3><p>Drag & drop TVS Credit & shop stamps.</p></a>
+      <a href="collect.html" class="tile"><div class="ico-box" style="background:#FDF2F8;">📲</div><h3>Collect Master UPI</h3><p>Branded QR standees & 1-tap UPI pay.</p></a>
+      <a href="toolbox.html" class="tile"><div class="ico-box" style="background:#EEF2FF;">🧰</div><h3>Toolbox Hub</h3><p>Integrated Toolbox tools inside your site.</p></a>
+      <a href="forum.html" class="tile"><div class="ico-box" style="background:#FFF7ED;">💬</div><h3>Open Forum</h3><p>Ask questions & discuss problems.</p></a>
     </div>
   </div>
   <script src="shared.js"></script>
   <script>
     const u = requireAuth();
-    document.getElementById("uName").innerText = u.name.toUpperCase();
+    document.getElementById("uName").innerText = u.name;
     document.getElementById("nav").innerHTML = renderBrutalNav('dash');
     initDonatePopup();
   </script>

@@ -1,28 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-  <meta name="theme-color" content="#000000">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="BizSuite Pro">
-  <link rel="manifest" href="manifest.json">
-  <title>Toolbox | BizSuite Pro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#1E40AF"><link rel="manifest" href="manifest.json">
+  <title>Toolbox Hub | BizSuite Pro</title>
   <style>
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; -webkit-tap-highlight-color:transparent; }
-    body { background:#F4F4F0; color:#000; min-height:100vh; }
-    
-  body { display:flex; flex-direction:column; height:100vh; }
-  iframe { flex:1; width:100%; border:none; }
-
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { display:flex; flex-direction:column; height:100vh; background:#F5F7FA; }
+    iframe { flex:1; width:100%; border:none; }
   </style>
 </head>
 <body>
   <div id="nav"></div>
-  <iframe src="https://toolboxhu.github.io/" title="Toolbox Hub"></iframe>
+  <iframe src="https://toolboxhu.github.io/" title="Toolbox Hub" allow="clipboard-read; clipboard-write"></iframe>
   <script src="shared.js"></script>
   <script>
     requireAuth();

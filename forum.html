@@ -1,38 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-  <meta name="theme-color" content="#000000">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="BizSuite Pro">
-  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="theme-color" content="#1E40AF"><link rel="manifest" href="manifest.json">
   <title>Open Forum | BizSuite Pro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Space Mono',monospace; -webkit-tap-highlight-color:transparent; }
-    body { background:#F4F4F0; color:#000; min-height:100vh; }
-    
-  body { background:#FEF3C7; }
-  .wrap { max-width:720px; margin:16px auto; padding:0 14px; }
-  .box { background:#fff; border:3px solid #000; box-shadow:5px 5px 0 #000; padding:16px; margin-bottom:14px; border-radius:14px; }
-  input, textarea { width:100%; border:3px solid #000; padding:12px; margin-bottom:10px; font-size:14px; border-radius:8px; }
-  .post-btn { width:100%; background:#00E676; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:12px; font-weight:700; cursor:pointer; border-radius:10px; }
-
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans',sans-serif; }
+    body { background:#F5F7FA; color:#0F172A; }
+    .wrap { max-width:720px; margin:16px auto; padding:0 14px; }
+    .box { background:#fff; border:1px solid #E2E8F0; border-radius:20px; padding:18px; margin-bottom:14px; box-shadow:0 4px 14px rgba(15,23,42,0.04); }
+    input, textarea { width:100%; border:1px solid #E2E8F0; background:#F8FAFC; padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; }
+    .btn { width:100%; border:none; background:#1E40AF; color:#fff; padding:12px; border-radius:12px; font-weight:700; font-size:14px; cursor:pointer; }
   </style>
 </head>
 <body>
   <div id="nav"></div>
   <div class="wrap">
     <div class="box">
-      <h2 style="font-size:18px;margin-bottom:10px;">💬 OPEN FORUM</h2>
-      <input type="text" id="fTitle" placeholder="Problem / Topic Title">
-      <textarea id="fMsg" rows="3" placeholder="Describe your problem..."></textarea>
-      <button class="post-btn" onclick="submitPost()">POST TO FORUM</button>
+      <h2 style="font-size:18px;font-weight:800;margin-bottom:10px;">💬 Open Forum</h2>
+      <input type="text" id="fTitle" placeholder="Topic / Problem title">
+      <textarea id="fMsg" rows="3" placeholder="Describe your problem or suggestion..."></textarea>
+      <button class="btn" onclick="submitPost()">Post Discussion</button>
     </div>
-    <div id="forumList">Loading discussions...</div>
+    <div id="forumList" style="font-size:13px;color:#64748B;text-align:center;">Loading discussions...</div>
   </div>
   <script src="shared.js"></script>
   <script>
@@ -43,10 +34,10 @@
       const res = await apiCall({ action:"getForum" });
       if (!res.ok) { document.getElementById("forumList").innerHTML = `<div class='box'>${res.msg}</div>`; return; }
       document.getElementById("forumList").innerHTML = res.posts.map(p => `
-        <div class="box">
-          <div style="font-size:11px;font-weight:700;color:#555;">BY ${p.author} • ${new Date(p.time).toLocaleString()}</div>
-          <h3 style="margin:6px 0;font-size:15px;">${p.title}</h3>
-          <p style="margin:0;font-size:13px;">${p.message}</p>
+        <div class="box" style="text-align:left;">
+          <div style="font-size:11px;font-weight:700;color:#64748B;">${p.author} · ${new Date(p.time).toLocaleString()}</div>
+          <h3 style="margin:6px 0;font-size:15px;font-weight:700;color:#0F172A;">${p.title}</h3>
+          <p style="font-size:13px;color:#334155;line-height:1.45;">${p.message}</p>
         </div>`).join("") || "<div class='box'>No posts yet.</div>";
     }
     async function submitPost() {
