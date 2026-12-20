@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>NACH Signer | BizSuite Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing:border-box; font-family:'Space Mono',monospace; }
+    body { margin:0; background:#F4F4F0; }
+    .b-btn { text-decoration:none; color:#000; border:3px solid #000; padding:4px 10px; font-weight:700; font-size:12px; background:#fff; }
+    .b-btn.active { background:#00E676; box-shadow:3px 3px 0 #000; }
+    .wrap { max-width:900px; margin:20px auto; padding:0 16px; }
+    .panel { background:#fff; border:4px solid #000; box-shadow:6px 6px 0 #000; padding:20px; }
+    input { width:100%; border:3px solid #000; padding:10px; margin-bottom:12px; }
+    .btn { background:#00E676; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:10px 16px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="wrap">
+    <div class="panel">
+      <h2>✍️ TVS NACH PDF SIGNER</h2>
+      <p style="font-size:12px;">Upload NACH PDF & save signed copies directly to Google Drive.</p>
+      <input type="text" id="signerName" placeholder="Signer Name (e.g. SAFIQUL ISLAM)">
+      <input type="file" id="pdfInput" accept="application/pdf">
+      <div style="font-family:'Reenie Beanie',cursive;font-size:36px;color:#0c2340;margin:12px 0;" id="sigPreview">SAFIQUL ISLAM</div>
+      <button class="btn" onclick="uploadNachToDrive()">☁️ Save NACH PDF to Google Drive</button>
+    </div>
+  </div>
+  <script src="shared.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById("nav").innerHTML = renderBrutalNav('nach');
+    initDonatePopup();
+    signerName.oninput = () => sigPreview.innerText = signerName.value || "SIGNATURE";
+    async function uploadNachToDrive() {
+      const f = pdfInput.files[0];
+      if (!f) return alert("Select a PDF file first!");
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await apiCall({ action:"uploadDrive", fileName:`NACH_${Date.now()}_${f.name}`, mimeType:f.type, base64Data:reader.result });
+        alert(res.ok ? "✅ Saved to Drive: " + res.fileUrl : "❌ " + res.msg);
+      };
+      reader.readAsDataURL(f);
+    }
+  </script>
+</body>
+</html>

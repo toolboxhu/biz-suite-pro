@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Collect Master UPI | BizSuite Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    * { box-sizing:border-box; font-family:'Space Mono',monospace; }
+    body { margin:0; background:#F4F4F0; }
+    .b-btn { text-decoration:none; color:#000; border:3px solid #000; padding:4px 10px; font-weight:700; font-size:12px; background:#fff; }
+    .b-btn.active { background:#00E676; box-shadow:3px 3px 0 #000; }
+    .wrap { max-width:520px; margin:24px auto; padding:0 16px; }
+    .panel { background:#fff; border:4px solid #000; box-shadow:8px 8px 0 #000; padding:24px; text-align:center; }
+    input { width:100%; border:3px solid #000; padding:10px; margin-bottom:10px; font-weight:700; }
+    .btn { width:100%; background:#00E676; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:12px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="wrap">
+    <div class="panel">
+      <h2 style="margin-top:0;">📲 COLLECT MASTER UPI</h2>
+      <input type="text" id="cust" placeholder="Customer Name" value="Amit Kumar">
+      <input type="text" id="loan" placeholder="Loan / Ref ID" value="5001">
+      <input type="number" id="amt" placeholder="Amount (₹)" value="500">
+      <button class="btn" onclick="genQr()">GENERATE UPI QR</button>
+      <div style="margin:18px 0;"><canvas id="qrCanvas"></canvas></div>
+      <a id="payLink" href="#" style="display:inline-block;background:#FFEB3B;border:3px solid #000;padding:10px 18px;font-weight:700;color:#000;text-decoration:none;">PAY VIA UPI APP</a>
+    </div>
+  </div>
+  <script src="shared.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById("nav").innerHTML = renderBrutalNav('collect');
+    initDonatePopup();
+    const qr = new QRious({ element: document.getElementById('qrCanvas'), size: 220, level: 'H' });
+    function genQr() {
+      const uri = `upi://pay?pa=${ADMIN_UPI}&pn=BizSuite&am=${amt.value}&cu=INR&tn=${encodeURIComponent(cust.value + ' ' + loan.value)}`;
+      qr.value = uri;
+      payLink.href = uri;
+    }
+    genQr();
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Open Forum | BizSuite Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing:border-box; font-family:'Space Mono',monospace; }
+    body { margin:0; background:#FEF3C7; }
+    .b-btn { text-decoration:none; color:#000; border:3px solid #000; padding:4px 10px; font-weight:700; font-size:12px; background:#fff; }
+    .b-btn.active { background:#00E676; box-shadow:3px 3px 0 #000; }
+    .wrap { max-width:850px; margin:20px auto; padding:0 16px; }
+    .box { background:#fff; border:4px solid #000; box-shadow:6px 6px 0 #000; padding:18px; margin-bottom:18px; }
+    input, textarea { width:100%; border:3px solid #000; padding:10px; margin-bottom:10px; font-size:14px; }
+    .post-btn { background:#00E676; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:10px 18px; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="wrap">
+    <div class="box">
+      <h2 style="margin-top:0;">💬 OPEN DISCUSSION FORUM</h2>
+      <input type="text" id="fTitle" placeholder="Problem / Topic Title">
+      <textarea id="fMsg" rows="3" placeholder="Describe your problem or suggestion..."></textarea>
+      <button class="post-btn" onclick="submitPost()">POST TO FORUM</button>
+    </div>
+    <div id="forumList">Loading discussions...</div>
+  </div>
+  <script src="shared.js"></script>
+  <script>
+    const u = requireAuth();
+    document.getElementById("nav").innerHTML = renderBrutalNav('forum');
+    initDonatePopup();
+
+    async function loadForum() {
+      const res = await apiCall({ action:"getForum" });
+      if (!res.ok) { document.getElementById("forumList").innerHTML = `<div class='box'>${res.msg}</div>`; return; }
+      document.getElementById("forumList").innerHTML = res.posts.map(p => `
+        <div class="box">
+          <div style="font-size:11px;font-weight:700;color:#555;">BY ${p.author} • ${new Date(p.time).toLocaleString()}</div>
+          <h3 style="margin:6px 0;">${p.title}</h3>
+          <p style="margin:0;font-size:14px;">${p.message}</p>
+        </div>`).join("") || "<div class='box'>No posts yet.</div>";
+    }
+    async function submitPost() {
+      if (!fTitle.value.trim() || !fMsg.value.trim()) return alert("Fill both fields!");
+      await apiCall({ action:"postForum", author:u.name, title:fTitle.value.trim(), message:fMsg.value.trim() });
+      fTitle.value = ""; fMsg.value = ""; loadForum();
+    }
+    loadForum();
+  </script>
+</body>
+</html>
